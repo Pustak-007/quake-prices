@@ -56,6 +56,19 @@ ERRORS = [
     ("score.py", "time < first + days", "time <= first + days + 1", "day after the period counted"),
     ("score.py", "rng.random(n) < 1 / block", "rng.random(n) < 2 / block", "blocks half as long"),
     ("score.py", "+ np.arange(n) - starts[place]", "+ 0 * starts[place]", "blocks repeat one day"),
+    ("versions.py", "if getattr(v, clock) <= moment:", "if True:", "versions from the future used"),
+    ("versions.py", "v.sent >= old.sent", "True", "late arrival replaces a newer version"),
+    ("versions.py", "key=lambda v: (v.weight, v.sent)", "key=lambda v: (v.sent, v.weight)", "newest source shown, not the heaviest"),
+    ("versions.py", "if not v.deleted]", "]", "deleted products still shown"),
+    ("versions.py", "d.time <= moment < d.removed", "d.time <= moment", "deleted events shown for ever"),
+    ("versions.py", "& (time < moment)", "", "event dated after the moment used"),
+    ("versions.py", "tenths(mag)\n    keep", "np.floor(mag * 10).astype(np.int64)\n    keep", "early magnitudes cut, not rounded"),
+    ("fetch/comcat.py", '"includedeleted": "only",', "", "deleted events not asked for"),
+    ("layers.py", "shifted = norm.ppf(chance) + self.price", "shifted = norm.ppf(chance) - self.price", "load with the wrong sign"),
+    ("layers.py", "t.cdf(shifted, self.freedom)", "norm.cdf(shifted)", "Student law replaced by the normal one"),
+    ("layers.py", "1 - np.cumprod(1 - load.apply(each), axis=0)", "load.apply(chance)", "load on the whole term"),
+    ("layers.py", "np.append(0.0, lost[:-1])", "lost", "spread paid on what is left after the loss"),
+    ("layers.py", "YEAR * n, factors", "YEAR, factors", "every term one year long"),
 ]  # fmt: skip
 
 

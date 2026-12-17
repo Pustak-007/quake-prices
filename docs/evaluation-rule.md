@@ -166,3 +166,11 @@ One primary number per part. All others are secondary and reported in full, what
   is applied to the chance of each year. Three magnitude laws (plain, tapered, empirical) and two starting days (17 December 2026, and
   the day after the largest event of the test years) show how much the physical chance itself is uncertain. The plain Poisson rate and
   the count of such events since 1973 are given beside it.
+- 2026-12-18, **after** the first run of `bench/revisions.py`: two things were added to its output, none removed. (1) The outcomes are also counted
+  without deleted events, to see the part of one false report of M7.0 (24 October,
+  stored under two codes, removed after 2.5 days): it decides one strike. (2) 714 events were first indexed more than a day after they happened, which could also mean that the service
+  dropped their early versions. Their serial codes show when they were created.
+- 2026-12-18, **after** the first run of `bench/cat_bond.py`: the empirical law, chosen on days whose ladder ends at 7.0, gives a chance of
+  39% a year for M8.5 or more, while the catalogue has six such events in 54 years. A check of each law's tail against the counts since
+  1973 was added, and the digital layers are given for all three laws. The terms of the bond, the laws and the loads
+  stay as they were fixed. The daily ladder ends in one class "7.0 or more", so Part A does not depend on the tail above it.

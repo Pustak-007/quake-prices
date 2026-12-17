@@ -1,0 +1,390 @@
+{
+ "years": 3,
+ "attachment": 8.5,
+ "exhaustion": 9.0,
+ "main_load": "student_table_1",
+ "loads": {
+  "student_table_1": {
+   "price": 0.471,
+   "freedom": 7
+  },
+  "student_table_2": {
+   "price": 0.499,
+   "freedom": 8
+  },
+  "normal_table_1": {
+   "price": 0.673,
+   "freedom": null
+  },
+  "normal_table_2": {
+   "price": 0.648,
+   "freedom": null
+  }
+ },
+ "fit_start": "2000-01-01",
+ "starts": {
+  "end_of_data": "2026-12-17",
+  "after_the_largest": "2025-07-30"
+ },
+ "largest_of_test_years": 8.8,
+ "bond": [
+  {
+   "law": "empirical",
+   "start": "end_of_data",
+   "chance_of_any_loss": 0.6988909282826252,
+   "chance_of_total_loss": 0.3975198619422626,
+   "expected_loss": 0.5451415516322198,
+   "spread_without_load": 0.2318654076203195,
+   "spread": {
+    "student_table_1": 0.3960978428373666,
+    "student_table_2": 0.40569301237738686,
+    "normal_table_1": 0.46897075218604584,
+    "normal_table_2": 0.4592563550486053
+   },
+   "multiple": {
+    "student_table_1": 1.7083093459373566,
+    "student_table_2": 1.749691842957923,
+    "normal_table_1": 2.0225990457101184,
+    "normal_table_2": 1.9807023383179232
+   }
+  },
+  {
+   "law": "empirical",
+   "start": "after_the_largest",
+   "chance_of_any_loss": 0.7096214739655551,
+   "chance_of_total_loss": 0.4068252263128738,
+   "expected_loss": 0.5555381089909436,
+   "spread_without_load": 0.2401584007751528,
+   "spread": {
+    "student_table_1": 0.4084054655090911,
+    "student_table_2": 0.4183099248461358,
+    "normal_table_1": 0.4835214583348816,
+    "normal_table_2": 0.4736005099608111
+   },
+   "multiple": {
+    "student_table_1": 1.7005670598692022,
+    "student_table_2": 1.7418084210086682,
+    "normal_table_1": 2.0133439295657882,
+    "normal_table_2": 1.972033909420547
+   }
+  },
+  {
+   "law": "empirical",
+   "start": "poisson",
+   "chance_of_any_loss": 0.6929061523290867,
+   "chance_of_total_loss": 0.38181031958323874,
+   "expected_loss": 0.5333866761982587,
+   "spread_without_load": 0.2252203084902082,
+   "spread": {
+    "student_table_1": 0.387663429397002,
+    "student_table_2": 0.39711581218201686,
+    "normal_table_1": 0.4596236813604209,
+    "normal_table_2": 0.44995401047480704
+   },
+   "multiple": {
+    "student_table_1": 1.7212632022207548,
+    "student_table_2": 1.7632326979930502,
+    "normal_table_1": 2.0407736959493765,
+    "normal_table_2": 1.9978394199489764
+   }
+  },
+  {
+   "law": "plain",
+   "start": "end_of_data",
+   "chance_of_any_loss": 0.3143323464550734,
+   "chance_of_total_loss": 0.12496315890520371,
+   "expected_loss": 0.21041815601513952,
+   "spread_without_load": 0.07590513853626371,
+   "spread": {
+    "student_table_1": 0.18168285215897312,
+    "student_table_2": 0.18621197950173457,
+    "normal_table_1": 0.21900335521260608,
+    "normal_table_2": 0.2118519928472637
+   },
+   "multiple": {
+    "student_table_1": 2.3935514203978965,
+    "student_table_2": 2.453219677779413,
+    "normal_table_1": 2.885224366041795,
+    "normal_table_2": 2.791009896465064
+   }
+  },
+  {
+   "law": "plain",
+   "start": "after_the_largest",
+   "chance_of_any_loss": 0.3217427158826518,
+   "chance_of_total_loss": 0.1283375538499692,
+   "expected_loss": 0.21569806524513463,
+   "spread_without_load": 0.07823147617333356,
+   "spread": {
+    "student_table_1": 0.18598962612316333,
+    "student_table_2": 0.1906932653842391,
+    "normal_table_1": 0.22471332386318388,
+    "normal_table_2": 0.21740151303978744
+   },
+   "multiple": {
+    "student_table_1": 2.377427030918801,
+    "student_table_2": 2.4375516698896185,
+    "normal_table_1": 2.8724157443392455,
+    "normal_table_2": 2.7789519471433954
+   }
+  },
+  {
+   "law": "plain",
+   "start": "poisson",
+   "chance_of_any_loss": 0.34131228040369377,
+   "chance_of_total_loss": 0.135768760021451,
+   "expected_loss": 0.22864820391647456,
+   "spread_without_load": 0.08295190014198321,
+   "spread": {
+    "student_table_1": 0.1925210170977765,
+    "student_table_2": 0.1973934723048779,
+    "normal_table_1": 0.23240645907847032,
+    "normal_table_2": 0.22504845572582544
+   },
+   "multiple": {
+    "student_table_1": 2.3208753116957075,
+    "student_table_2": 2.379613631116499,
+    "normal_table_1": 2.8017014520544525,
+    "normal_table_2": 2.7129994049639015
+   }
+  },
+  {
+   "law": "tapered",
+   "start": "end_of_data",
+   "chance_of_any_loss": 0.27150193243986354,
+   "chance_of_total_loss": 0.06394513924772345,
+   "expected_loss": 0.15698501319923144,
+   "spread_without_load": 0.05543693086176443,
+   "spread": {
+    "student_table_1": 0.14502698649239712,
+    "student_table_2": 0.14812746779810176,
+    "normal_table_1": 0.17075741184854368,
+    "normal_table_2": 0.16477670178931259
+   },
+   "multiple": {
+    "student_table_1": 2.6160717095618313,
+    "student_table_2": 2.6719997931968344,
+    "normal_table_1": 3.080210415586287,
+    "normal_table_2": 2.972327277644463
+   }
+  },
+  {
+   "law": "tapered",
+   "start": "after_the_largest",
+   "chance_of_any_loss": 0.2781200016749919,
+   "chance_of_total_loss": 0.06573491427803259,
+   "expected_loss": 0.16103402121044016,
+   "spread_without_load": 0.05709193467802138,
+   "spread": {
+    "student_table_1": 0.14820726395358455,
+    "student_table_2": 0.15143611999537535,
+    "normal_table_1": 0.17498602394352003,
+    "normal_table_2": 0.16887960965700224
+   },
+   "multiple": {
+    "student_table_1": 2.5959404737187817,
+    "student_table_2": 2.652495853388439,
+    "normal_table_1": 3.0649867609213146,
+    "normal_table_2": 2.9580291964079413
+   }
+  },
+  {
+   "law": "tapered",
+   "start": "poisson",
+   "chance_of_any_loss": 0.29537032793374673,
+   "chance_of_total_loss": 0.06959188521635762,
+   "expected_loss": 0.17089617727631123,
+   "spread_without_load": 0.06060037267273452,
+   "spread": {
+    "student_table_1": 0.1534924905779816,
+    "student_table_2": 0.15687930489640212,
+    "normal_table_1": 0.18144671807043894,
+    "normal_table_2": 0.17526443911762649
+   },
+   "multiple": {
+    "student_table_1": 2.5328638060841717,
+    "student_table_2": 2.5887514874472988,
+    "normal_table_1": 2.994151852007932,
+    "normal_table_2": 2.89213467488265
+   }
+  }
+ ],
+ "digital": [
+  {
+   "level": 7.5,
+   "years_with_one_since_1973": 53,
+   "chance": {
+    "empirical": 0.9854207997975091,
+    "plain": 0.8914789651241103,
+    "tapered": 0.890764643701147
+   },
+   "loaded": {
+    "empirical": {
+     "student_table_1": 0.983584960204664,
+     "student_table_2": 0.986044317451216,
+     "normal_table_1": 0.9978436712983006,
+     "normal_table_2": 0.9976677820991595
+    },
+    "plain": {
+     "student_table_1": 0.9340583990552823,
+     "student_table_2": 0.93937581960615,
+     "normal_table_1": 0.9717676484202016,
+     "normal_table_2": 0.9701112897574921
+    },
+    "tapered": {
+     "student_table_1": 0.933690432310766,
+     "student_table_2": 0.9390224808968307,
+     "normal_table_1": 0.9715191627866601,
+     "normal_table_2": 0.9698507617343196
+    }
+   }
+  },
+  {
+   "level": 8.0,
+   "years_with_one_since_1973": 28,
+   "chance": {
+    "empirical": 0.7699300238119409,
+    "plain": 0.4615141512793655,
+    "tapered": 0.45454425637730395
+   },
+   "loaded": {
+    "empirical": {
+     "student_table_1": 0.8671562780155194,
+     "student_table_2": 0.8745257722505494,
+     "normal_table_1": 0.9209685321119871,
+     "normal_table_2": 0.9172206202371673
+    },
+    "plain": {
+     "student_table_1": 0.6403975576448145,
+     "student_table_2": 0.6510292407337285,
+     "normal_table_1": 0.7178208751793661,
+     "normal_table_2": 0.7093134518843295
+    },
+    "tapered": {
+     "student_table_1": 0.6341267621926949,
+     "student_table_2": 0.6447973590158633,
+     "normal_table_1": 0.7118548757511856,
+     "normal_table_2": 0.7032640849272087
+    }
+   }
+  },
+  {
+   "level": 8.5,
+   "years_with_one_since_1973": 6,
+   "chance": {
+    "empirical": 0.3940313351106638,
+    "plain": 0.15617852543203273,
+    "tapered": 0.13934091203304982
+   },
+   "loaded": {
+    "empirical": {
+     "student_table_1": 0.577234085447408,
+     "student_table_2": 0.5881329930324863,
+     "normal_table_1": 0.6569571774312855,
+     "normal_table_2": 0.647720230158336
+    },
+    "plain": {
+     "student_table_1": 0.3032035065102643,
+     "student_table_2": 0.3114790015655551,
+     "normal_table_1": 0.3679496838340145,
+     "normal_table_2": 0.35856819559704756
+    },
+    "tapered": {
+     "student_table_1": 0.27985225637111455,
+     "student_table_2": 0.28756511573818855,
+     "normal_table_1": 0.3407983503220149,
+     "normal_table_2": 0.3316776899073066
+    }
+   }
+  },
+  {
+   "level": 9.0,
+   "years_with_one_since_1973": 2,
+   "chance": {
+    "empirical": 0.15497582385064484,
+    "plain": 0.045116791921608064,
+    "tapered": 0.022585492564435553
+   },
+   "loaded": {
+    "empirical": {
+     "student_table_1": 0.30155883778592396,
+     "student_table_2": 0.3097966593493975,
+     "normal_table_1": 0.36605372755051535,
+     "normal_table_2": 0.35668886487604234
+    },
+    "plain": {
+     "student_table_1": 0.1304210465350225,
+     "student_table_2": 0.13312344038737212,
+     "normal_table_1": 0.15358769970818387,
+     "normal_table_2": 0.1477420046377631
+    },
+    "tapered": {
+     "student_table_1": 0.08468472483823886,
+     "student_table_2": 0.08548848948478383,
+     "normal_table_1": 0.09174946100934245,
+     "normal_table_2": 0.08769942319704627
+    }
+   }
+  }
+ ],
+ "tail_check": [
+  {
+   "level": 7.0,
+   "seen": 743,
+   "low": 690.528618290621,
+   "high": 798.4014485164272,
+   "expected": {
+    "empirical": 757.6868833041865,
+    "plain": 625.5751784348287,
+    "tapered": 625.3134764705181
+   }
+  },
+  {
+   "level": 7.5,
+   "seen": 236,
+   "low": 206.84851013919325,
+   "high": 268.1089665128401,
+   "expected": {
+    "empirical": 246.60198158557222,
+    "plain": 168.10322331347405,
+    "tapered": 167.51256499595647
+   }
+  },
+  {
+   "level": 8.0,
+   "seen": 40,
+   "low": 28.57658644178896,
+   "high": 54.46864696398407,
+   "expected": {
+    "empirical": 80.2607761358284,
+    "plain": 45.172338453520794,
+    "tapered": 44.20226445684221
+   }
+  },
+  {
+   "level": 8.5,
+   "seen": 6,
+   "low": 2.2018942534908508,
+   "high": 13.059474022518684,
+   "expected": {
+    "empirical": 26.12222393553734,
+    "plain": 12.138614127310912,
+    "tapered": 10.715054883924935
+   }
+  },
+  {
+   "level": 9.0,
+   "seen": 2,
+   "low": 0.24220927854396496,
+   "high": 7.224687667723959,
+   "expected": {
+    "empirical": 8.501918573321012,
+    "plain": 3.261862413506895,
+    "tapered": 1.6118958435820339
+   }
+  }
+ ],
+ "losses_since_1973": 6,
+ "years_of_catalogue": 53.95756331279945,
+ "largest_relative_change_with_half_the_grid": 4.599502573576775e-05
+}

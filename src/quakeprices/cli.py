@@ -25,6 +25,7 @@ def main() -> None:
     markets.add_argument("--day", default=f"{datetime.now(UTC):%Y-%m-%d}", help="folder name")
     versions = commands.add_parser("fetch-versions", help="earlier magnitudes of recent events")
     versions.add_argument("--since", required=True, help="UTC day")
+    versions.add_argument("--until", required=True, help="UTC day, excluded")
     versions.add_argument("--out", type=Path, required=True, help="folder for the histories")
     check = commands.add_parser("verify", help="compare the stored files with their checksums")
     for sub in (quakes, markets, versions, check):
@@ -38,7 +39,10 @@ def main() -> None:
         out = kalshi.fetch(Archive(args.folder, per_second=8), args.day)
     elif args.command == "fetch-versions":
         recent = load(args.folder)[0].since(day(args.since))
-        out = comcat.fetch_histories(Archive(args.out, per_second=2), recent.id.tolist())
+        recent = recent.before(day(args.until))
+        store = Archive(args.out, per_second=2)
+        out = comcat.fetch_histories(store, recent.id.tolist())
+        out |= comcat.fetch_deleted(store, args.since, args.until, 4.5)
     else:
         bad = Archive(args.folder).verify()
         out = {"files": len(Archive(args.folder).manifest()), "bad": len(bad)}

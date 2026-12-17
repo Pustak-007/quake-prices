@@ -31,4 +31,7 @@ if __name__ == "__main__":
     figures = HERE.parent / "paper" / "figures"
     run("part_a.py", data / "usgs", OUT / "choice_years.json", figures, "choice")
     run("part_a.py", data / "usgs", OUT / "part_a.json", figures, "test")
+    versions = data / "versions"
+    run("revisions.py", data / "usgs", versions, OUT / "revisions.json", figures / "revisions.png")
+    run("cat_bond.py", data / "usgs", OUT / "cat_bond.json")
     run("mutations.py", OUT / "mutations.json")

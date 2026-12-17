@@ -1,0 +1,122 @@
+"""What was public at a moment, on small histories written by hand."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import httpx
+import numpy as np
+import pytest
+
+from quakeprices.fetch import comcat
+from quakeprices.fetch.archive import Archive
+from quakeprices.versions import (
+    MS,
+    Deleted,
+    Event,
+    first_public,
+    known,
+    load_deleted,
+    load_events,
+    parse,
+    public,
+)
+
+T0 = 20_000.0  # days since 1970, the moment of the earthquake
+HOUR = 1 / 24
+
+
+def product(
+    after: float, mag: float | None, source: str = "us", weight: int = 158,
+    status: str = "UPDATE", arrives: float = 0.0, origin: str = "2024-10-04T00:00:00.000Z",
+) -> dict[str, Any]:  # fmt: skip
+    """One origin, sent ``after`` hours after the earthquake and indexed ``arrives`` hours later."""
+    sent = (T0 + after * HOUR) * MS
+    properties = {} if mag is None else {"magnitude": str(mag), "eventtime": origin}
+    return {
+        "indexTime": sent + arrives * HOUR * MS, "updateTime": sent, "source": source,
+        "code": source + "1", "preferredWeight": weight, "status": status,
+        "properties": properties,
+    }  # fmt: skip
+
+
+def event(*products: dict[str, Any], name: str = "e") -> Event:
+    return parse(name, {"properties": {"products": {"origin": list(products)}}})
+
+
+def shown(e: Event, after: float, clock: str = "indexed") -> float | None:
+    v = public(e, T0 + after * HOUR, clock)
+    return None if v is None else v.mag
+
+
+def test_the_latest_version_is_shown_from_its_moment_on() -> None:
+    e = event(product(5, 5.4), product(1, 5.1))  # files list the newest first
+    assert [shown(e, h) for h in (0.5, 1, 4.9, 5, 100)] == [None, 5.1, 5.1, 5.4, 5.4]
+    assert first_public(e).mag == 5.1
+
+
+def test_the_heavier_source_wins_whatever_its_age() -> None:
+    e = event(product(1, 4.9, "ak", 7), product(2, 5.2, "us", 158), product(9, 4.8, "ak", 7))
+    assert [shown(e, h) for h in (1.5, 3, 10)] == [4.9, 5.2, 5.2]
+
+
+def test_a_deleted_product_gives_way_to_the_other_source() -> None:
+    e = event(
+        product(1, 4.9, "ak", 7), product(2, 5.2), product(3, None, status="DELETE")
+    )  # fmt: skip
+    assert [shown(e, h) for h in (2.5, 3)] == [5.2, 4.9]
+    gone = event(product(1, 5.0), product(2, None, status="DELETE"))
+    assert shown(gone, 3) is None
+    assert first_public(gone).mag == 5.0
+
+
+def test_a_late_arrival_does_not_replace_a_newer_version() -> None:
+    e = event(product(1, 5.0, arrives=4), product(2, 5.3))
+    assert [shown(e, h) for h in (1.5, 3, 6)] == [None, 5.3, 5.3]
+    assert shown(e, 1.5, "sent") == 5.0
+
+
+def test_a_product_without_magnitude_is_an_error() -> None:
+    with pytest.raises(ValueError, match="without a magnitude"):
+        event(product(1, None))
+
+
+def test_known_rounds_filters_and_sorts() -> None:
+    later = event(product(1, 4.95, origin="2024-10-04T00:30:00Z"), name="a")  # shows as 5.0
+    small = event(product(1, 4.94), name="b")
+    earlier = event(product(1, 6.2), name="c")
+    ghost = Deleted("d", T0 + HOUR, 7.0, 0, 0, T0 + 5 * HOUR)
+    events = [later, small, earlier]
+    time, size = known(events, [ghost], T0 + 4 * HOUR, 5.0)
+    assert size.tolist() == [62, 50, 70]
+    assert np.all(np.diff(time) > 0)
+    assert known(events, [ghost], T0 + 5 * HOUR, 5.0)[1].tolist() == [62, 50]  # removed at 5
+    assert known(events, [ghost], T0 + 0.9 * HOUR, 5.0)[1].tolist() == []
+
+
+def test_known_drops_an_event_dated_after_the_moment() -> None:
+    e = event(product(1, 5.5, origin="2024-10-04T03:00:00Z"))
+    assert len(known([e], [], T0 + 2 * HOUR, 5.0)[0]) == 0
+
+
+def test_files_are_read_and_deleted_events_are_asked_for(tmp_path: Path) -> None:
+    detail = {"properties": {"products": {"origin": [product(1, 5.1)]}}}
+    table = (
+        "time,latitude,longitude,mag,id,updated,status\n"
+        "2024-10-04T00:00:00.000Z,1,2,5.3,x1,2024-10-04T06:00:00.000Z,{}\n"
+    )
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(dict(request.url.params))
+        if "eventid" in request.url.params:
+            return httpx.Response(200, content=json.dumps(detail).encode())
+        return httpx.Response(200, content=table.format("deleted").encode())
+
+    store = Archive(tmp_path, 1e9, client=httpx.Client(transport=httpx.MockTransport(handler)))
+    comcat.fetch_histories(store, ["e1"])
+    assert comcat.fetch_deleted(store, "2024-10-01", "2024-10-05", 4.5) == {"deleted": 1}
+    assert asked[0]["includesuperseded"] == "true"
+    assert asked[1]["includedeleted"] == "only"
+    assert [e.id for e in load_events(tmp_path)] == ["e1"]
+    assert load_deleted(tmp_path) == [Deleted("x1", 20_000.0, 5.3, 1.0, 2.0, 20_000.25)]

@@ -68,3 +68,21 @@ def fetch_histories(archive: Archive, ids: list[str]) -> dict[str, int]:
             {"eventid": event, "format": "geojson", "includesuperseded": "true"},
         )
     return {"events": len(ids)}
+
+
+def fetch_deleted(archive: Archive, since: str, until: str, min_mag: float) -> dict[str, int]:
+    """Events that the catalogue once showed and then removed, with the time of removal."""
+    query = {
+        "format": "csv",
+        "starttime": since,
+        "endtime": until,
+        "minmagnitude": f"{min_mag}",
+        "includedeleted": "only",
+        "orderby": "time-asc",
+    }
+    rows = list(
+        csv.DictReader(io.StringIO(archive.get("deleted.csv", f"{API}/query", query).decode()))
+    )
+    if any(r["status"] != "deleted" for r in rows):
+        raise RuntimeError("the service returned events that are not deleted")
+    return {"deleted": len(rows)}
