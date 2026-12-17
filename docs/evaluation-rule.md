@@ -136,3 +136,26 @@ One primary number per part. All others are secondary and reported in full, what
 - 2026-12-18, before any price was compared: **Part B is on hold.** The exchange's developer agreement (v1.1), read after the
   download, binds every user of the API, limits its use to a member's own trading, and forbids storing the data for other
   purposes or sharing it without written permission. No price, quote or settlement has been evaluated.
+- 2026-12-18, before any difference between versions was computed: **how much the known leak matters** (`bench/revisions.py`,
+  stored versions of the 2,534 events of M4.5 or more from 25 August to 16 December 2026). No price is used. Seen
+  before: the structure of the files, all versions of one event (M4.8), and the eight rows of deleted events. That the rule below gives
+  the catalogue's magnitude for all 2,534 events when applied to all versions was checked while it was written.
+  - Magnitude public at a moment: among the origin products indexed by then, take the last version of each source and code, drop
+    deleted ones, and use the one with the largest preferred weight. The time is `indexTime`, when the catalogue got the product, not
+    `updateTime`, when the sender made it; the difference is reported.
+  - Events: delay from origin time to first publication (median, 90%, 99%, largest; by final magnitude below and from 5.5). Final minus
+    first public magnitude in tenths: its whole distribution, for events of M5.0 or more at any time, and separately for
+    those before 1 October, because later ones may still be revised. How many crossed 5.0, in each direction.
+  - Days 2 September to 16 December, 106 days: the class of the day's largest magnitude as public at 00:00, 05:00 and 15:00 after
+    the day, against the download; number of days that differ, and number of strikes decided differently.
+  - Forecasts at 00:00 UTC of the same days with the model of 1 January 2026. Three histories: the download (as in Part A); the download
+    without events not yet public; the events and magnitudes public at that moment. Per strike: mean, mean absolute and largest
+    difference of the chance. Mean difference of the daily log score against the download's outcome, with the bootstrap of Part
+    B (blocks of 7 days). The model itself is not refitted with early magnitudes, and events before 25 August keep their later ones.
+  - Deleted events without a twin (another event within 100 s and 1,000 km) count as public from their origin time, which is the
+    worst case, until their last update. Events that were 5.0 or more and are below 4.5 now cannot be seen in these files.
+  - Whatever comes out, Part A is not changed.
+- 2026-12-18: the cat-bond section prices an invented contract, so it has no score. Its trigger levels and term are fixed here before any
+  value is computed: a three-year bond that loses its principal in a straight line from M8.5 (attachment) to M9.0 (exhaustion)
+  by the largest magnitude anywhere, and one-year digital layers at 7.5, 8.0, 8.5 and 9.0. The Wang parameter is taken
+  from a published fit to cat bonds, with the spread between published values shown as a range.
