@@ -1,0 +1,90 @@
+{
+ "days": 106,
+ "source_days": 4017,
+ "strikes": [
+  {
+   "strike": 5.2,
+   "frequency": 0.9173512571570824,
+   "expected_hits": 97.23923325865074,
+   "error_if_independent": 0.026744410128241265,
+   "error_of_windows": 0.03829472412074805,
+   "detectable_gap": 0.10728593302840188
+  },
+  {
+   "strike": 5.4,
+   "frequency": 0.7739606671645507,
+   "expected_hits": 82.03983071944238,
+   "error_if_independent": 0.04062548145976001,
+   "error_of_windows": 0.05585207760030888,
+   "detectable_gap": 0.15647435500592377
+  },
+  {
+   "strike": 5.6,
+   "frequency": 0.6211102813044561,
+   "expected_hits": 65.83768981827235,
+   "error_if_independent": 0.04711810729957136,
+   "error_of_windows": 0.07029249996973137,
+   "detectable_gap": 0.19693042885940568
+  },
+  {
+   "strike": 5.8,
+   "frequency": 0.4647747074931541,
+   "expected_hits": 49.266118994274336,
+   "error_if_independent": 0.048443623990744866,
+   "error_of_windows": 0.06911323929880503,
+   "detectable_gap": 0.19362662959543647
+  },
+  {
+   "strike": 6.0,
+   "frequency": 0.32511824744834456,
+   "expected_hits": 34.46253422952452,
+   "error_if_independent": 0.045496876590333676,
+   "error_of_windows": 0.059048056666233244,
+   "detectable_gap": 0.165428162714416
+  },
+  {
+   "strike": 6.2,
+   "frequency": 0.21160069703759024,
+   "expected_hits": 22.429673885984567,
+   "error_if_independent": 0.039671509910670366,
+   "error_of_windows": 0.04913986681925579,
+   "detectable_gap": 0.13766952450086695
+  },
+  {
+   "strike": 6.4,
+   "frequency": 0.1401543440378392,
+   "expected_hits": 14.856360468010955,
+   "error_if_independent": 0.03371790631791651,
+   "error_of_windows": 0.03958571982895891,
+   "detectable_gap": 0.1109027675211727
+  },
+  {
+   "strike": 6.6,
+   "frequency": 0.09609161065471745,
+   "expected_hits": 10.18571072940005,
+   "error_if_independent": 0.028625429553751486,
+   "error_of_windows": 0.03234153669968053,
+   "detectable_gap": 0.09060757114888306
+  },
+  {
+   "strike": 6.8,
+   "frequency": 0.062484441125217824,
+   "expected_hits": 6.623350759273089,
+   "error_if_independent": 0.02350835574904086,
+   "error_of_windows": 0.025827602796435697,
+   "detectable_gap": 0.07235823021378741
+  },
+  {
+   "strike": 7.0,
+   "frequency": 0.040577545431914365,
+   "expected_hits": 4.301219815782923,
+   "error_if_independent": 0.019164385266129326,
+   "error_of_windows": 0.0180865247712882,
+   "detectable_gap": 0.05369065847580989
+  }
+ ],
+ "detectable_odds_factor": {
+  "too_high": 3.889432581859044,
+  "too_low": 0.20537362884972027
+ }
+}

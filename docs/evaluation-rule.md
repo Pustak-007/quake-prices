@@ -1,0 +1,114 @@
+# Evaluation rule
+
+Written and committed on 2026-12-18, before any score was computed on the test years or on market
+prices. Changes after that are listed at the end with their date and reason. Nothing above the line
+"Changes" may be edited silently.
+
+## Periods
+
+| Name | Days (UTC) | Use |
+|---|---|---|
+| History | from 1973-01-01 | Events excite later ones; not scored |
+| Choice years | 2011-01-01 to 2015-12-31 | Choose between the variants below, models fitted to 2010 |
+| **Test** | 2016-01-01 to 2026-09-01 | Part A: forecasts against the catalogue |
+| **Market** | 2026-09-02 to 2026-12-16, 106 days | Part B: forecasts against prices |
+
+`src/quakeprices/periods.py` holds the dates. Days after 16 December may be added to the market period
+later. They are then reported as a separate line, and the result for the 106 days stays in the text.
+
+## What had been seen when this was written
+
+- Training years: everything in `results/catalog.json` and `results/fit.json`.
+- Test years: the total number of rows of the download (295,556 from 1973 on). One search for a broken row
+  printed 16 events from 2016 to 2026, the largest of M6.7 and M6.2.
+- Market period: 7 events of 16 and 17 December 2026 (M4.5 to 5.1), the quotes of the daily ladder of 17
+  December, and the first hourly candle of strike 6.0 for 1 October and 1 December, all while testing the
+  download. 17 December is not in the market period for this reason. No settlement result, last price or
+  settlement time of the market period was displayed, but they are in the stored files. Total volume,
+  strikes, rule texts and expected expiry times were read.
+
+## Model
+
+Temporal ETAS at M5.0 and above (`etas.py`), because the lowest strike is 5.2. Variants and choice:
+
+- **Start of the fit**: 1975, 1980, 1990, 2000 or 2005.
+- **Magnitude law**: plain, tapered or empirical (`magnitudes.py`), fitted from one of the same five years.
+
+That is 5 and 15 variants. Each is fitted up to 2010 and scored once on the choice years: the start by the
+log-likelihood of the event times, the law by that of the magnitudes. `bench/fit_report.py` takes the best of each
+(`chosen` in `results/fit.json`): **start 2000, and the empirical law from 2005**. The best and worst start
+differ by 0.006 per event, so another choice should change little; the other starts are reported as a
+check. "Gain over the variant's own Poisson rate" is in the same file but does not rank variants, because
+each has a different opponent.
+
+Known weakness of the chosen model: no background is left (mu = 0) and p is just below 1, so the long memory
+of old events does the work of a background that changes with detection. `bench/recovery.py` shows that
+steps of 25% in the background are enough to produce this. The rescaled waits have the
+right distribution, but neighbouring ones are slightly correlated (0.035, far more than chance) and the long-run
+count drifts out of its 95% band. It is used as a short-term forecaster, not as a description of the Earth.
+
+Parameters are refitted each 1 January on all events before that day, with the same start and law. No event
+after the moment of the forecast is used. A frozen fit (data to 2015) is reported beside it.
+
+## Part A: against the catalogue
+
+At 00:00 UTC of each test day, forecast the distribution of the day's largest magnitude over eleven
+classes: below 5.2, the nine steps of 0.2 up to 7.0, and 7.0 or more. The outcome comes from the
+catalogue as downloaded.
+
+Baselines:
+- **B1** Poisson with the rate of the same fit window, same magnitude law.
+- **B2** Poisson with the rate of the last 365 days, same law. **This is the main opponent**: it adapts to changes
+  in detection, which B1 does not.
+- **B3** The share of days per class in the last 3,650 days before the year of the forecast.
+
+Primary number: mean log score of ETAS minus B2, per day, with a 95% interval from a stationary
+bootstrap of days with mean block 30 days (10,000 draws, fixed seed). ETAS is called better only if the
+interval excludes zero. Secondary, without claims of significance: the same against B1 and B3, the Brier score
+per strike, a reliability table per strike, the count of M5+ per year against its forecast (N-test),
+the number of days at each strike, and the result by year.
+
+Known leak: magnitudes are those of the download, not those known on the day. It affects all
+forecasters alike in Part A through the outcome, and ETAS a little more through its history.
+
+## Part B: against prices
+
+Unit: a UTC day. Moment of the main comparison: **00:00 UTC**, the start of the day. Secondary: 06:00, 12:00 and
+18:00, where the model also knows the day's events so far.
+
+- The price is the mid of the closing bid and ask of the hourly candle that ends at that moment. A strike
+  counts if both sides are quoted (bid at least $0.01, ask at most $0.99, bid below ask). Mids are not
+  forced to fall with the strike; how often they do not is reported. Strikes left out are counted.
+- The model uses only events with an origin time at least one hour before the moment. If the USGS product history gives the
+  magnitude known at that moment, that value is used, otherwise the download's, and both are reported.
+- Outcomes are the exchange's settlements. Days where today's catalogue disagrees are listed.
+
+Numbers, at 00:00 UTC:
+1. **Primary: score.** Sum over counted strikes of the log score of the model minus that of the mid, mean per
+   day. Interval: bootstrap of days with mean block 7 days, 10,000 draws.
+2. **Gap.** Mean of mid minus model per strike, with the same bootstrap. It is called an implied risk premium only with
+   the remark that it cannot be told apart from an error of the model in 106 days.
+3. **Executable profit.** Buy one Yes at the ask if model minus ask minus fee is more than $0.02; buy one No at one minus the bid
+   by the same rule; hold to settlement; pay the taker fee of the exchange's schedule. The series has
+   `fee_type` "quadratic" and multiplier 1. The schedule itself could not be read on 2026-12-18 (the site refuses
+   scripts), so its formula has to be read and recorded here before any profit is computed. Reported per
+   day with the bootstrap, and by strike. Variants: margins of $0.00 and $0.05, and the quotes one hour later. Hourly
+   candles have no depth, so this is for one contract and says nothing about capacity.
+
+Monthly and yearly ladders are three events. They are described, not tested.
+
+## What 106 days can show
+
+From `bench/power.py`, with the days of 2005 to 2015 in place of market days (80% power, 5% level): the
+average price of a strike must differ from the true frequency by the gaps in `results/power.json`, between
+about $0.05 at strike 7.0 and $0.20 at strike 5.6, to be noticed. For the whole ladder, a forecaster whose odds are
+wrong by a constant factor is told apart from the right one only if the factor is about 3.9 (too high) or
+1/4.9 (too low). **So a result of "no difference" in Part B will not mean that prices are right**, and the text has to say so.
+
+## Number of comparisons
+
+One primary number per part. All others are secondary and reported in full, whatever they show.
+
+## Changes
+
+None yet.
