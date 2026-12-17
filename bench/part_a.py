@@ -212,8 +212,10 @@ def plot(result: dict[str, Any], out: Path) -> None:
     axis.plot(x, mid, "_", color=ORANGE, ms=9)
     axis.plot(x, [r["seen"] for r in rows], "o", color=BLUE, ms=4, label="counted")
     axis.set_ylim(bottom=0)
-    axis.legend(frameon=False, fontsize=8)
+    axis.legend(frameon=False, fontsize=8, loc="lower left")
     axis.set_title("M5.0+ events per year", loc="left", color=INK, fontsize=10)
+    if rows[-1]["days"] < 365:
+        axis.set_xlabel(f"{rows[-1]['year']}: first {rows[-1]['days']} days", color=MUTED)
     axis.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True, nbins=6))
     out.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(out, dpi=160)

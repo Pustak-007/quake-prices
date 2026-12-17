@@ -26,4 +26,8 @@ if __name__ == "__main__":
     run("power.py", data / "usgs", OUT / "power.json")
     run("recovery.py", OUT / "recovery.json")
     run("fit_report.py", data / "usgs", OUT / "fit.json", HERE.parent / "paper" / "figures")
+    run("bootstrap_coverage.py", OUT / "bootstrap_coverage.json")
+    figures = HERE.parent / "paper" / "figures"
+    run("part_a.py", data / "usgs", OUT / "choice_years.json", figures, "choice")
+    run("part_a.py", data / "usgs", OUT / "part_a.json", figures, "test")
     run("mutations.py", OUT / "mutations.json")

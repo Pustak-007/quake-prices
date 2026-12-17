@@ -11,6 +11,7 @@ from scipy.integrate import quad
 from quakeprices.etas import (
     Data,
     Params,
+    _integral_by_p,
     compensator,
     kernel,
     kernel_error,
@@ -166,3 +167,13 @@ def test_bad_data_are_refused() -> None:
         Data(np.array([1.0, 4.0]), np.zeros(2), 0, 3)
     with pytest.raises(ValueError, match="threshold"):
         Data(np.array([1.0]), np.array([-0.1]), 0, 3)
+
+
+@pytest.mark.parametrize("p", [0.98, 0.9993, 1.0, 1.0007, 1.02])
+def test_slope_of_the_integral_in_p_on_both_sides_of_the_series(p: float) -> None:
+    """Fixed values inside and outside the range of the series; random ones can miss it."""
+    for t in (0.5, 100.0, 1e4):
+        slow = quad(
+            lambda y: -y * math.exp((1 - p) * y), math.log(0.02), math.log(t + 0.02), epsrel=1e-12
+        )[0]
+        assert float(_integral_by_p(np.array(t), 0.02, p)) == pytest.approx(slow, rel=1e-8)
