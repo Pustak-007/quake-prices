@@ -75,8 +75,9 @@ def after_large_shocks(
     """Magnitudes (tenths) near and after every shock in [from_mag, to_mag), by time since it.
 
     Coda waves and overlapping signals hide small events for hours after a large one. Nearby means
-    within ``km_per_rupture`` rupture lengths, ``10**(0.5 M - 1.8)`` km each (Utsu 1961). Shocks that follow a larger one within 30 days in
-    the same circle are left out: they sit inside somebody else's sequence.
+    within ``km_per_rupture`` rupture lengths, ``10**(0.5 M - 1.8)`` km each (Utsu 1961).
+    Shocks that follow a larger one within 30 days in the same circle are left out: they sit inside
+    somebody else's sequence.
     """
     big = tenths(catalog.mag)
     stacked: list[list[np.ndarray]] = [[] for _ in edges_days[1:]]

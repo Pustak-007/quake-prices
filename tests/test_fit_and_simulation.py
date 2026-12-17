@@ -1,0 +1,114 @@
+import math
+
+import numpy as np
+import pytest
+from scipy.stats import kstest
+
+from quakeprices.etas import Data, Params, compensator, kernel_integral, log_likelihood
+from quakeprices.fit import fit, from_free, to_free
+from quakeprices.magnitudes import Plain, Tapered
+from quakeprices.residuals import residuals
+from quakeprices.simulate import branching_ratio, simulate, waits
+
+LAW = Tapered(1.0, 8.0, 5.0)
+TRUE = Params(mu=1.0, a=0.2, alpha=1.5, c=0.02, p=1.3)
+
+
+def as_data(time: np.ndarray, mag: np.ndarray, start: float, end: float) -> Data:
+    return Data(time, mag / 10 - 5.0, start, end)
+
+
+def test_branching_ratio_by_hand() -> None:
+    # Bins of a plain law are geometric with q = 10**-0.1; the sum is a geometric series.
+    q, g = 10**-0.1, math.exp(0.15)
+    by_hand = 0.2 * (1 - q) / (1 - q * g)
+    assert branching_ratio(TRUE, Plain(1.0, 5.0), 60.0) == pytest.approx(by_hand, rel=1e-6)
+
+
+def test_waits_invert_the_kernel_integral() -> None:
+    u = np.array([0.0, 1e-6, 0.3, 0.9, 0.999])
+    assert kernel_integral(waits(u, TRUE), TRUE.c, TRUE.p) == pytest.approx(u, rel=1e-9)
+
+
+def test_no_triggering_gives_a_poisson_process() -> None:
+    quiet = Params(2.0, 0.0, 1.5, 0.02, 1.3)
+    rng = np.random.default_rng(1)
+    counts = [len(simulate(quiet, LAW, 0, 50, rng)[0]) for _ in range(2000)]
+    assert np.mean(counts) == pytest.approx(100, abs=4 * 10 / math.sqrt(2000))
+    assert np.var(counts) == pytest.approx(100, rel=0.15)
+
+
+def test_number_of_direct_and_later_aftershocks_of_one_shock() -> None:
+    """One M8 and nearly no background: the mean count solves a one-line recursion."""
+    q = Params(1e-12, 0.05, 2.0, 0.01, 3.0)  # p = 3: nearly all aftershocks come within the window
+    rng = np.random.default_rng(2)
+    past = (np.array([0.0]), np.array([80]))
+    counts = np.array([len(simulate(q, LAW, 0.0, 1e4, rng, past)[0]) for _ in range(4000)])
+    n = branching_ratio(q, LAW)
+    expected = 0.05 * math.exp(6.0) / (1 - n)
+    assert counts.mean() == pytest.approx(expected, abs=4 * counts.std() / math.sqrt(4000))
+
+
+def test_history_gives_the_expected_count_in_a_later_window() -> None:
+    q = Params(1e-12, 0.05, 2.0, 0.5, 1.5)
+    rng = np.random.default_rng(3)
+    past = (np.array([0.0]), np.array([80]))
+    first = []  # with a short window, later generations hardly matter: compare from below and above
+    for _ in range(4000):
+        t, _m = simulate(q, LAW, 3.0, 3.2, rng, past)
+        assert np.all((t >= 3.0) & (t < 3.2))
+        first.append(len(t))
+    share = float(np.diff(kernel_integral(np.array([3.0, 3.2]), 0.5, 1.5))[0])
+    direct = 0.05 * math.exp(6.0) * share
+    error = 4 * np.std(first) / math.sqrt(4000)
+    assert direct - error < np.mean(first) < direct / (1 - branching_ratio(q, LAW)) + error
+
+
+def test_simulated_catalogues_pass_the_residual_test_and_a_wrong_rate_fails() -> None:
+    rng = np.random.default_rng(4)
+    t, m = simulate(TRUE, LAW, 0, 4000, rng)
+    data = as_data(t, m, 1000, 4000)
+    n = len(t) - data.first
+
+    def check(q: Params) -> tuple[float, float, float]:
+        ends = Data(np.append(t, 4000 - 1e-9), np.append(data.excess, 0), 1000, 4000)
+        path = compensator(q, ends)
+        r = residuals(path[:-1], path[-1])
+        assert r.n == n
+        return r.ks_p, r.lag_p, r.path_p
+
+    assert min(check(TRUE)) > 0.001
+    poisson = Params(n / 3000, 0.0, 1.5, 0.02, 1.3)
+    assert check(poisson)[0] < 1e-6  # no clustering in the model: steps far from exponential
+
+
+def test_steps_of_many_catalogues_are_exponential() -> None:
+    rng = np.random.default_rng(5)
+    steps = []
+    for _ in range(40):
+        t, m = simulate(TRUE, LAW, 0, 400, rng)
+        steps.append(np.diff(compensator(TRUE, as_data(t, m, 0, 400))))
+    assert kstest(np.concatenate(steps), "expon").pvalue > 0.001
+
+
+def test_fit_stands_on_a_maximum_near_the_truth() -> None:
+    rng = np.random.default_rng(6)
+    t, m = simulate(TRUE, LAW, 0, 12_000, rng)
+    data = as_data(t, m, 2000, 12_000)
+    found = fit(data)
+    assert np.abs(found.gradient).max() < 0.05
+    assert found.at_bound == ()
+    assert found.log_likelihood >= log_likelihood(TRUE, data)[0]
+    z = (to_free(found.params) - to_free(TRUE)) / np.sqrt(np.diag(found.covariance))
+    assert np.abs(z).max() < 4
+    other = fit(data, Params(0.1, 2.0, 0.5, 1.0, 2.5))  # from far away: the same place
+    assert to_free(other.params) == pytest.approx(to_free(found.params), abs=2e-3)
+
+
+def test_free_coordinates_round_trip() -> None:
+    assert from_free(to_free(TRUE)).array() == pytest.approx(TRUE.array(), rel=1e-14)
+
+
+def test_explosive_parameters_are_stopped() -> None:
+    with pytest.raises(RuntimeError, match="branching"):
+        simulate(Params(1, 1.5, 1.5, 0.02, 1.3), LAW, 0, 1e5, np.random.default_rng(0), limit=10**5)
