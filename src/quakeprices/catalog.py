@@ -79,7 +79,7 @@ def load(folder: Path, min_mag: float = 4.5) -> tuple[Catalog, dict[str, int]]:
     if starts[1:] != ends[:-1]:
         raise ValueError("the stored quarters do not join up")
     rows: dict[str, dict[str, str]] = {}
-    counts = {"rows": 0, "repeated_id": 0, "not_earthquake": 0}
+    counts = {"rows": 0, "repeated_id": 0, "not_earthquake": 0, "below_asked": 0}
     for name in names:
         for row in csv.DictReader(io.StringIO(archive.read(name).decode())):
             counts["rows"] += 1
@@ -87,6 +87,8 @@ def load(folder: Path, min_mag: float = 4.5) -> tuple[Catalog, dict[str, int]]:
                 counts["not_earthquake"] += 1
             elif row["id"] in rows:
                 counts["repeated_id"] += 1
+            elif float(row["mag"]) < min_mag:  # the service returns such rows now and then
+                counts["below_asked"] += 1
             else:
                 rows[row["id"]] = row
     kept = sorted(rows.values(), key=lambda r: r["time"])

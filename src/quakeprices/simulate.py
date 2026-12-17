@@ -10,22 +10,27 @@ from __future__ import annotations
 
 import numpy as np
 
-from .etas import Params, kernel_integral
+from .etas import Params, kernel_integral, kernel_wait
 from .magnitudes import MagnitudeLaw, sample
 
 
-def branching_ratio(params: Params, law: MagnitudeLaw, largest: float = 10.0) -> float:
-    """Mean number of direct aftershocks per event. At 1 or more the process explodes."""
+def branching_ratio(
+    params: Params, law: MagnitudeLaw, horizon: float = np.inf, largest: float = 10.0
+) -> float:
+    """Mean number of direct aftershocks of an event within ``horizon`` days.
+
+    At 1 or more the process grows without bound if it is given that long. With p <= 1 this happens
+    for every process at some horizon.
+    """
     tenth = np.arange(round(law.low * 10), round(largest * 10) + 1)
     survival = law.survival(np.append(tenth, tenth[-1] + 1) / 10 - 0.05)
     mass = survival[:-1] - survival[1:]
-    return float(params.a * np.exp(params.alpha * (tenth / 10 - law.low)) @ mass)
-
-
-def waits(u: np.ndarray, params: Params) -> np.ndarray:
-    """Inverse of the kernel's integral: the wait by which a share ``u`` of aftershocks came."""
-    result: np.ndarray = params.c * np.expm1(-np.log1p(-u) / (params.p - 1))
-    return result
+    mean_boost = float(np.exp(params.alpha * (tenth / 10 - law.low)) @ mass)
+    if np.isinf(horizon):
+        tail = params.c ** (1 - params.p) / (params.p - 1) if params.p > 1 else np.inf
+    else:
+        tail = float(kernel_integral(np.array(horizon), params.c, params.p))
+    return float(params.k * mean_boost * tail)
 
 
 def simulate(
@@ -54,11 +59,11 @@ def simulate(
     while len(parents_t):
         low = kernel_integral(np.maximum(start - parents_t, 0), params.c, params.p)
         high = kernel_integral(end - parents_t, params.c, params.p)
-        mean = params.a * np.exp(params.alpha * (parents_m / 10 - law.low)) * (high - low)
+        mean = params.k * np.exp(params.alpha * (parents_m / 10 - law.low)) * (high - low)
         children = rng.poisson(mean)
         parent = np.repeat(np.arange(len(parents_t)), children)
         u = low[parent] + (high - low)[parent] * rng.random(len(parent))
-        t = parents_t[parent] + waits(u, params)
+        t = parents_t[parent] + kernel_wait(u, params.c, params.p)
         t = np.clip(t, start, np.nextafter(end, start))  # rounding at the two ends
         m = sample(law, len(t), rng)
         total += len(t)

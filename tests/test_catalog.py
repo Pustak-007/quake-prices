@@ -1,3 +1,4 @@
+import itertools
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -12,16 +13,19 @@ from quakeprices.fetch.archive import Archive
 HEADER = "time,latitude,longitude,mag,magType,id,updated,type,status\n"
 JAN = "1973-01-05T00:00:00.000Z,1,2,5.2,mb,a,2014-01-01T00:00:00.000Z,earthquake,reviewed\n"
 BOMB = "1973-01-06T00:00:00.000Z,1,2,5.9,mb,b,2014-01-01T00:00:00.000Z,nuclear explosion,reviewed\n"
+LOW = "1973-02-06T00:00:00.000Z,1,2,3.38,ml,d,2014-01-01T00:00:00.000Z,earthquake,reviewed\n"
 MAY = "1973-05-01T12:00:00.000Z,1,2,6.12,MW,c,2014-01-01T00:00:00.000Z,earthquake,automatic\n"
 
 
 def service(root: Path, miscount: int = 0) -> Archive:
-    """A model of the USGS service that knows three events and honours both ends of the window."""
+    """A model of the USGS service that knows four events and honours both ends of the window."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         q = request.url.params
         inside = [
-            row for row in (JAN, BOMB, MAY) if q["starttime"] <= row.split("Z")[0] <= q["endtime"]
+            row
+            for row in (JAN, BOMB, LOW, MAY)
+            if q["starttime"] <= row.split("Z")[0] <= q["endtime"]
         ]
         if request.url.path.endswith("count"):
             return httpx.Response(200, json={"count": len(inside) + miscount})
@@ -33,9 +37,9 @@ def service(root: Path, miscount: int = 0) -> Archive:
 
 def test_fetch_and_load(tmp_path: Path) -> None:
     totals = comcat.fetch(service(tmp_path), 1973, datetime(1973, 6, 1, tzinfo=UTC), 4.5)
-    assert totals == {"rows": 3, "windows": 2}
+    assert totals == {"rows": 4, "windows": 2}
     catalog, counts = load(tmp_path)
-    assert counts == {"rows": 3, "repeated_id": 0, "not_earthquake": 1, "kept": 2}
+    assert counts == {"rows": 4, "repeated_id": 0, "not_earthquake": 1, "below_asked": 1, "kept": 2}
     assert catalog.id.tolist() == ["a", "c"]
     assert catalog.mag_type.tolist() == ["mb", "mw"]
     assert catalog.reviewed.tolist() == [True, False]
@@ -61,7 +65,7 @@ def test_a_missing_quarter_is_noticed(tmp_path: Path) -> None:
 def test_windows_touch_and_stop_at_the_end() -> None:
     cut = comcat.windows(2025, datetime(2026, 2, 3, tzinfo=UTC))
     assert len(cut) == 5
-    assert all(a[1] == b[0] for a, b in zip(cut[:-1], cut[1:], strict=True))
+    assert all(a[1] == b[0] for a, b in itertools.pairwise(cut))
     assert cut[-1][1] == datetime(2026, 2, 3, tzinfo=UTC)
 
 

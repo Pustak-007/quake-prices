@@ -15,20 +15,20 @@ from quakeprices.etas import (
     kernel,
     kernel_error,
     kernel_integral,
+    kernel_wait,
     log_likelihood,
     rates_at_events,
 )
 
-TYPICAL = Params(mu=0.5, a=0.3, alpha=1.8, c=0.02, p=1.15)
+TYPICAL = Params(mu=0.5, k=0.03, alpha=1.8, c=0.02, p=1.15)
+LONG_MEMORY = Params(mu=0.1, k=0.03, alpha=1.4, c=0.02, p=0.95)
 
 
 def slow_rate(q: Params, data: Data, t: float) -> float:
     total = q.mu
     for s, x in zip(data.time, data.excess, strict=True):
         if s < t:
-            total += (
-                q.a * math.exp(q.alpha * x) * (q.p - 1) * q.c ** (q.p - 1) * (t - s + q.c) ** -q.p
-            )
+            total += q.k * math.exp(q.alpha * x) * (t - s + q.c) ** -q.p
     return total
 
 
@@ -39,7 +39,7 @@ def slow_integral(q: Params, data: Data, start: float, end: float) -> float:
             part = quad(
                 lambda u, s=s: (u - s + q.c) ** -q.p, max(s, start), end, epsabs=0, limit=500
             )
-            total += q.a * math.exp(q.alpha * x) * (q.p - 1) * q.c ** (q.p - 1) * part[0]
+            total += q.k * math.exp(q.alpha * x) * part[0]
     return total
 
 
@@ -56,29 +56,26 @@ def random_data(seed: int, n: int = 60, start: float = 10.0, end: float = 100.0)
     return Data(time, rng.exponential(0.45, n).round(1), start, end)
 
 
-@pytest.mark.parametrize("seed", range(5))
-def test_fast_likelihood_equals_the_slow_one(seed: int) -> None:
+@pytest.mark.parametrize("q", [TYPICAL, LONG_MEMORY, Params(0.2, 0.05, 1.0, 0.1, 1.0)])
+@pytest.mark.parametrize("seed", range(3))
+def test_fast_likelihood_equals_the_slow_one(seed: int, q: Params) -> None:
     data = random_data(seed)
-    assert log_likelihood(TYPICAL, data)[0] == pytest.approx(
-        slow_log_likelihood(TYPICAL, data), rel=1e-8
-    )
+    assert log_likelihood(q, data)[0] == pytest.approx(slow_log_likelihood(q, data), rel=1e-8)
 
 
 @settings(max_examples=40, deadline=None)
 @given(
-    mu=st.floats(0.01, 10), a=st.floats(0.001, 2), alpha=st.floats(0, 3),
-    log_c=st.floats(-4, 0), p=st.floats(1.01, 2.5), seed=st.integers(0, 10**6),
+    mu=st.floats(0.01, 10), k=st.floats(0.001, 0.5), alpha=st.floats(0, 3),
+    log_c=st.floats(-4, 0), p=st.floats(0.75, 2.5) | st.just(1.0), seed=st.integers(0, 10**6),
 )  # fmt: skip
 def test_gradient_equals_finite_differences(
-    mu: float, a: float, alpha: float, log_c: float, p: float, seed: int
+    mu: float, k: float, alpha: float, log_c: float, p: float, seed: int
 ) -> None:
-    at = np.array([mu, a, alpha, 10**log_c, p])
+    at = np.array([mu, k, alpha, 10**log_c, p])
     data = random_data(seed, 40)
     value, gradient = log_likelihood(Params(*at), data)
     for i in range(5):
-        step = 1e-5 * max(at[i], 1e-2) if i != 4 else 1e-5 * (p - 1)
-        if i == 2:
-            step = 1e-5
+        step = 1e-5 if i in (2, 4) else 1e-5 * at[i]
         up, down = at.copy(), at.copy()
         up[i] += step
         down[i] -= step
@@ -91,16 +88,17 @@ def test_gradient_equals_finite_differences(
 
 def test_sum_of_exponentials_is_the_power_law_over_fifty_years() -> None:
     for c in (1e-4, 1e-2, 1.0):
-        for p in (1.001, 1.1, 1.5, 3.0):
+        for p in (0.75, 1.0, 1.1, 1.5, 3.0):
             assert kernel_error(c, p, 20_000) < (1e-7 if p > 2 else 1e-8), (c, p)
 
 
-def test_kernel_integral_is_the_integral_of_the_kernel() -> None:
+@pytest.mark.parametrize("p", [0.8, 1.0, 1 + 1e-9, 1.2, 2.5])
+def test_kernel_integral_and_its_inverse(p: float) -> None:
     for t in (0.0, 1e-4, 0.3, 50.0):
-        by_hand = quad(kernel, 0, t, args=(0.02, 1.2), epsabs=0, limit=200, points=[min(t, 0.02)])[
-            0
-        ]
-        assert kernel_integral(np.array(t), 0.02, 1.2) == pytest.approx(by_hand, rel=1e-9)
+        by_hand = quad(kernel, 0, t, args=(0.02, p), epsabs=0, limit=200, points=[min(t, 0.02)])[0]
+        integral = kernel_integral(np.array(t), 0.02, p)
+        assert integral == pytest.approx(by_hand, rel=1e-9)
+        assert kernel_wait(integral, 0.02, p) == pytest.approx(t, rel=1e-9)
 
 
 def test_no_triggering_is_a_poisson_process() -> None:
@@ -112,11 +110,11 @@ def test_no_triggering_is_a_poisson_process() -> None:
 
 
 def test_one_event_and_no_event() -> None:
-    q = Params(0.1, 0.5, 2.0, 0.05, 1.3)
+    q = Params(0.1, 0.05, 2.0, 0.05, 2.0)
     none = Data(np.zeros(0), np.zeros(0), 0.0, 10.0)
     assert log_likelihood(q, none)[0] == pytest.approx(-1.0)
     one = Data(np.array([4.0]), np.array([1.5]), 0.0, 10.0)
-    triggered = 0.5 * math.exp(3.0) * (1 - (1 + 6 / 0.05) ** -0.3)
+    triggered = 0.05 * math.exp(3.0) * (1 / 0.05 - 1 / 6.05)  # p = 2 by hand
     assert log_likelihood(q, one)[0] == pytest.approx(math.log(0.1) - 1.0 - triggered, rel=1e-12)
 
 
@@ -137,9 +135,9 @@ def test_the_future_does_not_change_a_rate() -> None:
 
 def test_compensator_is_the_integral_of_the_rate() -> None:
     data = random_data(5, 25)
-    fast = compensator(TYPICAL, data)
-    for value, t in zip(fast, data.time[data.first :], strict=True):
-        assert value == pytest.approx(slow_integral(TYPICAL, data, data.start, t), rel=1e-7)
+    for q in (TYPICAL, LONG_MEMORY):
+        for value, t in zip(compensator(q, data), data.time[data.first :], strict=True):
+            assert value == pytest.approx(slow_integral(q, data, data.start, t), rel=1e-7)
 
 
 def test_bad_data_are_refused() -> None:

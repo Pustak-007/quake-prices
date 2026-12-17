@@ -4,14 +4,14 @@ import numpy as np
 import pytest
 from scipy.stats import kstest
 
-from quakeprices.etas import Data, Params, compensator, kernel_integral, log_likelihood
+from quakeprices.etas import Data, Params, compensator, kernel_integral, kernel_wait, log_likelihood
 from quakeprices.fit import fit, from_free, to_free
 from quakeprices.magnitudes import Plain, Tapered
 from quakeprices.residuals import residuals
-from quakeprices.simulate import branching_ratio, simulate, waits
+from quakeprices.simulate import branching_ratio, simulate
 
 LAW = Tapered(1.0, 8.0, 5.0)
-TRUE = Params(mu=1.0, a=0.2, alpha=1.5, c=0.02, p=1.3)
+TRUE = Params(mu=1.0, k=0.02, alpha=1.5, c=0.02, p=1.3)
 
 
 def as_data(time: np.ndarray, mag: np.ndarray, start: float, end: float) -> Data:
@@ -21,13 +21,12 @@ def as_data(time: np.ndarray, mag: np.ndarray, start: float, end: float) -> Data
 def test_branching_ratio_by_hand() -> None:
     # Bins of a plain law are geometric with q = 10**-0.1; the sum is a geometric series.
     q, g = 10**-0.1, math.exp(0.15)
-    by_hand = 0.2 * (1 - q) / (1 - q * g)
-    assert branching_ratio(TRUE, Plain(1.0, 5.0), 60.0) == pytest.approx(by_hand, rel=1e-6)
-
-
-def test_waits_invert_the_kernel_integral() -> None:
-    u = np.array([0.0, 1e-6, 0.3, 0.9, 0.999])
-    assert kernel_integral(waits(u, TRUE), TRUE.c, TRUE.p) == pytest.approx(u, rel=1e-9)
+    by_hand = (1 - q) / (1 - q * g) * 0.02 * 0.02**-0.3 / 0.3
+    assert branching_ratio(TRUE, Plain(1.0, 5.0), largest=60.0) == pytest.approx(by_hand, rel=1e-6)
+    long = Params(1.0, 0.02, 1.5, 0.02, 1.0)  # p = 1: grows with the logarithm of the horizon
+    by_hand = (1 - q) / (1 - q * g) * 0.02 * math.log(1 + 100 / 0.02)
+    assert branching_ratio(long, Plain(1.0, 5.0), 100, 60.0) == pytest.approx(by_hand, rel=1e-6)
+    assert branching_ratio(long, Plain(1.0, 5.0)) == np.inf
 
 
 def test_no_triggering_gives_a_poisson_process() -> None:
@@ -40,17 +39,18 @@ def test_no_triggering_gives_a_poisson_process() -> None:
 
 def test_number_of_direct_and_later_aftershocks_of_one_shock() -> None:
     """One M8 and nearly no background: the mean count solves a one-line recursion."""
-    q = Params(1e-12, 0.05, 2.0, 0.01, 3.0)  # p = 3: nearly all aftershocks come within the window
+    q = Params(1e-12, 1e-5, 2.0, 0.01, 3.0)  # p = 3: nearly all aftershocks come within the window
     rng = np.random.default_rng(2)
     past = (np.array([0.0]), np.array([80]))
     counts = np.array([len(simulate(q, LAW, 0.0, 1e4, rng, past)[0]) for _ in range(4000)])
     n = branching_ratio(q, LAW)
-    expected = 0.05 * math.exp(6.0) / (1 - n)
+    expected = 1e-5 / (2 * 0.01**2) * math.exp(6.0) / (1 - n)
     assert counts.mean() == pytest.approx(expected, abs=4 * counts.std() / math.sqrt(4000))
 
 
-def test_history_gives_the_expected_count_in_a_later_window() -> None:
-    q = Params(1e-12, 0.05, 2.0, 0.5, 1.5)
+@pytest.mark.parametrize("p", [0.9, 1.0, 1.5])
+def test_history_gives_the_expected_count_in_a_later_window(p: float) -> None:
+    q = Params(1e-12, 0.02, 2.0, 0.5, p)
     rng = np.random.default_rng(3)
     past = (np.array([0.0]), np.array([80]))
     first = []  # with a short window, later generations hardly matter: compare from below and above
@@ -58,10 +58,10 @@ def test_history_gives_the_expected_count_in_a_later_window() -> None:
         t, _m = simulate(q, LAW, 3.0, 3.2, rng, past)
         assert np.all((t >= 3.0) & (t < 3.2))
         first.append(len(t))
-    share = float(np.diff(kernel_integral(np.array([3.0, 3.2]), 0.5, 1.5))[0])
-    direct = 0.05 * math.exp(6.0) * share
+    share = float(np.diff(kernel_integral(np.array([3.0, 3.2]), 0.5, p))[0])
+    direct = 0.02 * math.exp(6.0) * share
     error = 4 * np.std(first) / math.sqrt(4000)
-    assert direct - error < np.mean(first) < direct / (1 - branching_ratio(q, LAW)) + error
+    assert direct - error < np.mean(first) < direct / (1 - branching_ratio(q, LAW, 0.2)) + error
 
 
 def test_simulated_catalogues_pass_the_residual_test_and_a_wrong_rate_fails() -> None:
@@ -101,7 +101,7 @@ def test_fit_stands_on_a_maximum_near_the_truth() -> None:
     assert found.log_likelihood >= log_likelihood(TRUE, data)[0]
     z = (to_free(found.params) - to_free(TRUE)) / np.sqrt(np.diag(found.covariance))
     assert np.abs(z).max() < 4
-    other = fit(data, Params(0.1, 2.0, 0.5, 1.0, 2.5))  # from far away: the same place
+    other = fit(data, Params(0.1, 0.5, 0.5, 1.0, 2.5))  # from far away: the same place
     assert to_free(other.params) == pytest.approx(to_free(found.params), abs=2e-3)
 
 
@@ -111,4 +111,16 @@ def test_free_coordinates_round_trip() -> None:
 
 def test_explosive_parameters_are_stopped() -> None:
     with pytest.raises(RuntimeError, match="branching"):
-        simulate(Params(1, 1.5, 1.5, 0.02, 1.3), LAW, 0, 1e5, np.random.default_rng(0), limit=10**5)
+        simulate(Params(1, 0.5, 1.5, 0.02, 1.3), LAW, 0, 1e5, np.random.default_rng(0), limit=10**5)
+
+
+def test_parameter_on_the_edge_has_no_error_and_the_others_keep_theirs() -> None:
+    """Two shocks with aftershocks exactly where the law expects them, and no background."""
+    total = float(kernel_integral(np.array(100.0), 0.05, 1.1))
+    first, second = (kernel_wait((np.arange(n) + 0.5) / n * total, 0.05, 1.1) for n in (400, 150))
+    t = np.concatenate([[0.0], first, [100.0], 100 + second])
+    m = np.concatenate([[85], np.full(400, 50), [80], np.full(150, 50)])
+    found = fit(as_data(t, m, 1e-9, 200))
+    assert found.at_bound == (0,)
+    assert np.isnan(found.errors()[0])
+    assert np.all(np.isfinite(found.errors()[1:]))

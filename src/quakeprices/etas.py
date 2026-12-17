@@ -2,11 +2,13 @@
 
 The rate of events at or above the threshold ``m0`` is
 
-    rate(t) = mu + sum over t_i < t of  A * exp(alpha (m_i - m0)) * g(t - t_i),
-    g(t) = (p - 1) * c**(p - 1) * (t + c)**(-p),    p > 1, so that g integrates to 1.
+    rate(t) = mu + sum over t_i < t of  K * exp(alpha (m_i - m0)) * (t - t_i + c)**(-p).
 
-An event of magnitude m has on average ``A exp(alpha (m - m0))`` direct aftershocks above m0 over
-all time. Ogata's ``K`` is ``A (p - 1) c**(p - 1)``.
+The kernel is not normalised to integrate to one. That form needs p > 1, and for the global
+catalogue the maximum then sits on the edge p = 1, where errors and intervals mean nothing. In this
+form any p > 0 is allowed. For p <= 1 an event has infinitely many aftershocks in infinite time, so
+such a fit is a description of the years it was fitted to and of forecasts over a stated horizon,
+not a stationary process.
 
 **Speed.** The sum over pairs costs n^2 / 2 powers, 4e9 for the global catalogue. The power law is
 a mixture of exponentials,
@@ -28,17 +30,17 @@ from dataclasses import astuple, dataclass
 
 import numpy as np
 from numba import njit
-from scipy.special import digamma, gammaln
+from scipy.special import digamma, exprel, gammaln
 
 STEP = 0.4  # spacing of the decay rates in log scale; see kernel_error
 FASTEST = 1e7  # per day
-SLOWEST = 1e-13
+SLOWEST = 1e-16
 
 
 @dataclass(frozen=True)
 class Params:
     mu: float  # background events per day
-    a: float  # mean number of direct aftershocks of an event at the threshold
+    k: float  # aftershock rate, events * day**(p - 1), of an event at the threshold
     alpha: float  # growth of that number per magnitude unit (natural log)
     c: float  # days
     p: float
@@ -47,7 +49,7 @@ class Params:
         return np.array(astuple(self), dtype=float)
 
 
-NAMES = ("mu", "a", "alpha", "c", "p")
+NAMES = ("mu", "k", "alpha", "c", "p")
 
 
 def decay_rates() -> np.ndarray:
@@ -55,20 +57,29 @@ def decay_rates() -> np.ndarray:
 
 
 def kernel_weights(c: float, p: float, rates: np.ndarray) -> np.ndarray:
-    """Weights w with g(t) = sum of w * exp(-rate * t)."""
-    log_w = p * np.log(rates) - rates * c - gammaln(p) + np.log(STEP)
-    result: np.ndarray = (p - 1) * c ** (p - 1) * np.exp(log_w)
+    """Weights w with (t + c)**(-p) = sum of w * exp(-rate * t)."""
+    result: np.ndarray = np.exp(p * np.log(rates) - rates * c - gammaln(p) + np.log(STEP))
     return result
 
 
 def kernel(t: np.ndarray, c: float, p: float) -> np.ndarray:
-    result: np.ndarray = (p - 1) * c ** (p - 1) * (np.asarray(t) + c) ** (-p)
+    result: np.ndarray = (np.asarray(t) + c) ** (-p)
     return result
 
 
 def kernel_integral(t: np.ndarray, c: float, p: float) -> np.ndarray:
-    """Share of the aftershocks that come within ``t`` days."""
-    result: np.ndarray = -np.expm1(-(p - 1) * np.log1p(np.asarray(t) / c))
+    """Integral of the kernel from 0 to ``t``; smooth through p = 1, where it is a logarithm."""
+    log = np.log1p(np.asarray(t) / c)
+    result: np.ndarray = c ** (1 - p) * log * exprel((1 - p) * log)
+    return result
+
+
+def kernel_wait(integral: np.ndarray, c: float, p: float) -> np.ndarray:
+    """The wait at which ``kernel_integral`` reaches a value: its inverse."""
+    scaled = np.asarray(integral) * c ** (p - 1)
+    x = (1 - p) * scaled
+    log = scaled * np.where(np.abs(x) < 1e-12, 1.0, np.log1p(x) / np.where(x == 0, 1.0, x))
+    result: np.ndarray = c * np.expm1(log)
     return result
 
 
@@ -140,57 +151,66 @@ class Data:
 
 
 def rates_at_events(params: Params, data: Data) -> np.ndarray:
-    return params.mu + params.a * _triggered(params, data)[:, 0]
+    return params.mu + params.k * _triggered(params, data)[:, 0]
 
 
 def _triggered(params: Params, data: Data) -> np.ndarray:
-    """Columns: sum of exp(alpha x) g, and its derivatives with respect to alpha, c and p."""
+    """Columns: the sum over past events without its factor k, and its slopes in alpha, c, p."""
     c, p = params.c, params.p
     rates = decay_rates()
     w = kernel_weights(c, p, rates)
-    dw_c = w * ((p - 1) / c - rates)
-    dw_p = w * (1 / (p - 1) + np.log(c) + np.log(rates) - digamma(p))
+    dw_c = -w * rates
+    dw_p = w * (np.log(rates) - digamma(p))
     out = np.zeros((len(data.time) - data.first, 4))
     boost = np.exp(params.alpha * data.excess)
     _sums(data.time, boost, data.excess, data.first, rates, w, dw_c, dw_p, out)
     return out
 
 
+def _integral_by_p(t: np.ndarray, c: float, p: float) -> np.ndarray:
+    """d(kernel_integral) / dp. The closed form loses its digits near p = 1; a series does not."""
+    log = np.log1p(t / c)
+    x = (1 - p) * log
+    near = np.abs(x) < 1e-2
+    safe = np.where(near, 1.0, x)
+    # derivative of exprel(x) = (exp(x) - 1) / x
+    slope = np.where(
+        near,
+        1 / 2 + x / 3 + x**2 / 8 + x**3 / 30 + x**4 / 144,
+        (np.exp(safe) * (safe - 1) + 1) / safe**2,
+    )
+    result: np.ndarray = -np.log(c) * kernel_integral(t, c, p) - c ** (1 - p) * log**2 * slope
+    return result
+
+
 def _integral_terms(params: Params, data: Data) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Per event, the share of its aftershocks inside the window, and derivatives (c, p)."""
+    """Per event, the kernel's integral over the window, and derivatives (c, p)."""
     c, p = params.c, params.p
     late = data.end - data.time
     early = np.maximum(data.start - data.time, 0)
-    tail_late = (1 + late / c) ** (1 - p)
-    tail_early = (1 + early / c) ** (1 - p)
-    share = tail_early - tail_late
-
-    def by_c(t: np.ndarray, tail: np.ndarray) -> np.ndarray:
-        result: np.ndarray = (p - 1) * tail * t / (c * (c + t))
-        return result
-
-    d_c = by_c(early, tail_early) - by_c(late, tail_late)
-    d_p = tail_late * np.log1p(late / c) - tail_early * np.log1p(early / c)
-    return share, d_c, d_p
+    inside = kernel_integral(late, c, p) - kernel_integral(early, c, p)
+    d_c = kernel(late, c, p) - kernel(early, c, p)  # the integral depends on c as on its ends
+    d_p = _integral_by_p(late, c, p) - _integral_by_p(early, c, p)
+    return inside, d_c, d_p
 
 
 def log_likelihood(params: Params, data: Data) -> tuple[float, np.ndarray]:
     """Log-likelihood of the event times in [start, end), and its gradient in NAMES order."""
     sums = _triggered(params, data)
-    rate = params.mu + params.a * sums[:, 0]
+    rate = params.mu + params.k * sums[:, 0]
     boost = np.exp(params.alpha * data.excess)
-    share, d_c, d_p = _integral_terms(params, data)
+    inside, d_c, d_p = _integral_terms(params, data)
     length = data.end - data.start
-    expected = float(boost @ share)
-    value = float(np.log(rate).sum()) - params.mu * length - params.a * expected
+    expected = float(boost @ inside)
+    value = float(np.log(rate).sum()) - params.mu * length - params.k * expected
     inverse = 1 / rate
     gradient = np.array(
         [
             inverse.sum() - length,
             inverse @ sums[:, 0] - expected,
-            params.a * (inverse @ sums[:, 1] - (boost * data.excess) @ share),
-            params.a * (inverse @ sums[:, 2] - boost @ d_c),
-            params.a * (inverse @ sums[:, 3] - boost @ d_p),
+            params.k * (inverse @ sums[:, 1] - (boost * data.excess) @ inside),
+            params.k * (inverse @ sums[:, 2] - boost @ d_c),
+            params.k * (inverse @ sums[:, 3] - boost @ d_p),
         ]
     )
     return value, gradient
@@ -201,7 +221,7 @@ def compensator(params: Params, data: Data) -> np.ndarray:
 
     Costs n^2 / 2, in compiled code and only used once per fit.
     """
-    boost = params.a * np.exp(params.alpha * data.excess)
+    boost = params.k * np.exp(params.alpha * data.excess)
     result: np.ndarray = _compensator(
         data.time, boost, data.start, data.first, params.mu, params.c, params.p
     )
@@ -210,15 +230,19 @@ def compensator(params: Params, data: Data) -> np.ndarray:
 
 @njit(cache=True)
 def _compensator(time, boost, start, first, mu, c, p):  # type: ignore[no-untyped-def]
+    def integral(t):  # type: ignore[no-untyped-def]
+        log = np.log1p(t / c)
+        x = (1 - p) * log
+        return c ** (1 - p) * log * (np.expm1(x) / x if abs(x) > 1e-12 else 1.0)
+
     n = len(time)
     out = np.empty(n - first)
     before = np.empty(n)
     for i in range(n):
-        early = max(start - time[i], 0.0)
-        before[i] = (1 + early / c) ** (1 - p)
+        before[i] = integral(max(start - time[i], 0.0))
     for e in range(first, n):
         total = mu * (time[e] - start)
         for i in range(e):
-            total += boost[i] * (before[i] - (1 + (time[e] - time[i]) / c) ** (1 - p))
+            total += boost[i] * (integral(time[e] - time[i]) - before[i])
         out[e - first] = total
     return out
