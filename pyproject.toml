@@ -35,6 +35,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
+[tool.ruff.lint.per-file-ignores]
+"bench/mutations.py" = ["E501"]  # a table
+
 [tool.mypy]
 python_version = "3.12"
 packages = ["quakeprices"]

@@ -90,12 +90,26 @@ def history(archive: Archive, market: dict[str, Any], minutes: int, day: str) ->
         )
 
 
+def cutoff(archive: Archive, day: str) -> int:
+    """Trades before this moment are served by ``/historical`` only, whatever the market."""
+    body = archive.get(f"kalshi/{day}/cutoff.json", f"{API}/historical/cutoff")
+    return seconds(json.loads(body)["trades_created_ts"])
+
+
 def trades(archive: Archive, market: dict[str, Any], day: str) -> None:
+    """Trades from the endpoint of the market, and the older ones of a market across the cutoff.
+
+    The live endpoint does not say that it leaves out older trades: its list is just shorter.
+    """
     ticker = market["ticker"]
     done = market["status"] in ("finalized", "settled", "determined")
     folder = "kalshi/trades" if done else f"kalshi/{day}/trades"
-    path = "/historical/trades" if market["_source"] == "historical" else "/markets/trades"
-    pages(archive, f"{folder}/{ticker}", API + path, {"ticker": ticker, "limit": "1000"}, "trades")
+    query = {"ticker": ticker, "limit": "1000"}
+    old = market["_source"] == "historical"
+    path = "/historical/trades" if old else "/markets/trades"
+    pages(archive, f"{folder}/{ticker}", API + path, query, "trades")
+    if not old and seconds(market["open_time"]) < cutoff(archive, day):
+        pages(archive, f"{folder}/{ticker}.old", f"{API}/historical/trades", query, "trades")
 
 
 def fetch(archive: Archive, day: str) -> dict[str, int]:

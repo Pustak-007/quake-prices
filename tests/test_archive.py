@@ -70,3 +70,23 @@ def test_spans_cover_the_life_of_a_market_once() -> None:
     assert spans[0][0] == 0 and spans[-1][1] == 700_000
     assert all(a[1] == b[0] for a, b in itertools.pairwise(spans))
     assert max(b - a for a, b in spans) <= 5000 * 60
+
+
+def test_older_trades_of_a_market_across_the_cutoff_come_from_the_other_endpoint(
+    tmp_path: Path,
+) -> None:
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path.split("v2")[1])
+        if asked[-1] == "/historical/cutoff":
+            return httpx.Response(200, json={"trades_created_ts": "2026-10-18T00:00:00Z"})
+        return httpx.Response(200, json={"trades": [], "cursor": ""})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    store = Archive(tmp_path, per_second=1e9, client=client)
+    market = {"ticker": "A", "status": "finalized", "_source": "live"}
+    kalshi.trades(store, {**market, "open_time": "2026-10-19T00:00:00Z"}, "d")
+    assert "/historical/trades" not in asked
+    kalshi.trades(store, {**market, "ticker": "B", "open_time": "2026-10-17T20:00:00Z"}, "d")
+    assert asked[-1] == "/historical/trades"

@@ -60,10 +60,10 @@ class Catalog:
 def tenths(mag: np.ndarray) -> np.ndarray:
     """Magnitude in whole tenths, halves rounded up, as a page with one decimal shows it.
 
-    The small shift undoes the binary representation: 5.15 is stored as 5.1500000000000004 but 5.85
-    as 5.8499999999999996.
+    5.85 is stored as a little less than 5.85, but the product with 10 is rounded to 58.5 exactly.
+    That holds for every magnitude with two decimals from 0 to 11, which the tests check.
     """
-    return np.floor(np.asarray(mag) * 10 + 0.5 + 1e-6).astype(np.int64)
+    return np.floor(np.asarray(mag) * 10 + 0.5).astype(np.int64)
 
 
 def load(folder: Path, min_mag: float = 4.5) -> tuple[Catalog, dict[str, int]]:

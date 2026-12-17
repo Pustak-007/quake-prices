@@ -64,6 +64,26 @@ def test_history_gives_the_expected_count_in_a_later_window(p: float) -> None:
     assert direct - error < np.mean(first) < direct / (1 - branching_ratio(q, LAW, 0.2)) + error
 
 
+def test_aftershocks_of_history_follow_the_kernel_inside_the_window() -> None:
+    q = Params(1e-12, 1e-3, 2.0, 0.5, 1.2)
+    past = (np.array([0.0]), np.array([90]))
+    rng = np.random.default_rng(8)
+    t = np.concatenate([simulate(q, LAW, 3.0, 6.0, rng, past)[0] for _ in range(300)])
+    share = kernel_integral(np.append(t, [3.0, 6.0]), 0.5, 1.2)
+    uniform = (share[:-2] - share[-2]) / (share[-1] - share[-2])
+    direct = 300 * 1e-3 * math.exp(8) * (share[-1] - share[-2])
+    assert abs(len(t) - direct) < 4 * math.sqrt(direct)
+    assert kstest(uniform, "uniform").pvalue > 0.001  # later generations are rare with this k
+
+
+def test_count_that_is_right_only_at_the_end_is_noticed() -> None:
+    """Twice the expected events in the first half of the window and none in the second."""
+    rng = np.random.default_rng(9)
+    r = residuals(np.sort(rng.uniform(0, 500, 1000)), 1000.0)
+    assert r.path_p < 1e-100
+    assert r.path_distance == pytest.approx(0.5 * math.sqrt(1000), rel=0.05)
+
+
 def test_simulated_catalogues_pass_the_residual_test_and_a_wrong_rate_fails() -> None:
     rng = np.random.default_rng(4)
     t, m = simulate(TRUE, LAW, 0, 4000, rng)
@@ -99,6 +119,10 @@ def test_fit_stands_on_a_maximum_near_the_truth() -> None:
     assert found.log_likelihood >= log_likelihood(TRUE, data)[0]
     z = (to_free(found.params) - to_free(TRUE)) / np.sqrt(np.diag(found.covariance))
     assert np.abs(z).max() < 4
+    low, high = found.interval()
+    half = 1.959964 * np.sqrt(np.diag(found.covariance))
+    assert to_free(high) - to_free(found.params) == pytest.approx(half, rel=1e-6)
+    assert to_free(found.params) - to_free(low) == pytest.approx(half, rel=1e-6)
     other = fit(data, Params(0.1, 0.5, 0.5, 1.0, 2.5))  # from far away: the same place
     assert to_free(other.params) == pytest.approx(to_free(found.params), abs=2e-3)
 

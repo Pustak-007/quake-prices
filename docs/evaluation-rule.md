@@ -111,4 +111,7 @@ One primary number per part. All others are secondary and reported in full, what
 
 ## Changes
 
-None yet.
+- 2026-12-18, before any score: an hour without a candle is an hour in which the quote did not change. In
+  `results/download.json` the first quote after such an hour always equals the last one before it, and no minute
+  candle falls inside one. So "the hourly candle that ends at that moment" means the last one that ended by
+  then.

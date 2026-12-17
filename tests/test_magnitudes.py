@@ -22,6 +22,9 @@ from quakeprices.magnitudes import (
 def test_tenths_round_halves_up_whatever_the_binary_form() -> None:
     mags = np.array([5.15, 5.85, 5.25, 5.949, 5.95, 6.0, 5.04999])
     assert tenths(mags).tolist() == [52, 59, 53, 59, 60, 60, 50]
+    hundredths = np.arange(1100)
+    written = np.array([float(f"{h // 100}.{h % 100:02d}") for h in hundredths])
+    assert tenths(written).tolist() == ((hundredths + 5) // 10).tolist()
 
 
 def test_plain_fit_is_the_maximum_and_the_error_is_its_curvature() -> None:

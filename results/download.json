@@ -1,0 +1,69 @@
+{
+ "files": 3424,
+ "bad_files": 0,
+ "missing_days": [],
+ "series": {
+  "KXBIGGESTQUAKE": {
+   "events": 108,
+   "markets": 1078,
+   "still_open": 10,
+   "trades": 52512,
+   "trades_from_both_endpoints": 3418,
+   "hour_candles": 28781,
+   "minute_candles": 445390,
+   "without_hour_candles": 0,
+   "volume_differs": 2,
+   "missing_hours": 989,
+   "missing_hours_with_minute_candles": 0,
+   "quote_changes_across_a_gap": 0,
+   "hour_repeated": 0,
+   "hour_gaps": 1058,
+   "hour_volume_differs": 3,
+   "minute_repeated": 0,
+   "minute_gaps": 203246,
+   "minute_volume_differs": 2,
+   "candle_schemas": {
+    "end_period_ts,open_interest_fp,price,volume_fp,yes_ask,yes_bid": 702,
+    "end_period_ts,open_interest,price,volume,yes_ask,yes_bid": 376
+   }
+  },
+  "KXBIGGESTQUAKEMONTH": {
+   "events": 2,
+   "markets": 18,
+   "still_open": 9,
+   "trades": 342,
+   "trades_from_both_endpoints": 0,
+   "hour_candles": 2460,
+   "minute_candles": 0,
+   "without_hour_candles": 0,
+   "volume_differs": 0,
+   "hour_repeated": 0,
+   "hour_gaps": 977,
+   "hour_volume_differs": 0,
+   "minute_repeated": 0,
+   "minute_gaps": 0,
+   "candle_schemas": {
+    "end_period_ts,open_interest_fp,price,volume_fp,yes_ask,yes_bid": 18
+   }
+  },
+  "KXBIGGESTQUAKEY": {
+   "events": 1,
+   "markets": 15,
+   "still_open": 15,
+   "trades": 35,
+   "trades_from_both_endpoints": 0,
+   "hour_candles": 1162,
+   "minute_candles": 0,
+   "without_hour_candles": 0,
+   "volume_differs": 0,
+   "hour_repeated": 0,
+   "hour_gaps": 536,
+   "hour_volume_differs": 0,
+   "minute_repeated": 0,
+   "minute_gaps": 0,
+   "candle_schemas": {
+    "end_period_ts,open_interest_fp,price,volume_fp,yes_ask,yes_bid": 15
+   }
+  }
+ }
+}

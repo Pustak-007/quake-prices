@@ -1,0 +1,132 @@
+[
+ {
+  "file": "etas.py",
+  "error": "first scored event has no rate",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "simultaneous events excite each other",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "sign of the slope in c",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "slope in p without digamma",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "too few decay rates",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "slow decay rates missing",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "aftershocks before the window counted",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "expected count includes the past",
+  "noticed": true
+ },
+ {
+  "file": "etas.py",
+  "error": "series of the slope near p = 1",
+  "noticed": true
+ },
+ {
+  "file": "fit.py",
+  "error": "chain rule forgotten",
+  "noticed": true
+ },
+ {
+  "file": "fit.py",
+  "error": "one-sided interval",
+  "noticed": true
+ },
+ {
+  "file": "magnitudes.py",
+  "error": "strike without rounding",
+  "noticed": true
+ },
+ {
+  "file": "magnitudes.py",
+  "error": "b as if not binned",
+  "noticed": true
+ },
+ {
+  "file": "magnitudes.py",
+  "error": "sampled magnitudes one bin up",
+  "noticed": true
+ },
+ {
+  "file": "catalog.py",
+  "error": "cut includes its end",
+  "noticed": true
+ },
+ {
+  "file": "catalog.py",
+  "error": "halves round to even",
+  "noticed": true
+ },
+ {
+  "file": "catalog.py",
+  "error": "explosions counted",
+  "noticed": true
+ },
+ {
+  "file": "completeness.py",
+  "error": "goodness of fit too lax",
+  "noticed": true
+ },
+ {
+  "file": "completeness.py",
+  "error": "aftershock taken as a main shock",
+  "noticed": true
+ },
+ {
+  "file": "simulate.py",
+  "error": "aftershocks of history at wrong times",
+  "noticed": true
+ },
+ {
+  "file": "simulate.py",
+  "error": "boost from the wrong magnitude",
+  "noticed": true
+ },
+ {
+  "file": "residuals.py",
+  "error": "path scaled to its last event",
+  "noticed": true
+ },
+ {
+  "file": "fetch/comcat.py",
+  "error": "count check off",
+  "noticed": true
+ },
+ {
+  "file": "fetch/kalshi.py",
+  "error": "only the first page",
+  "noticed": true
+ },
+ {
+  "file": "fetch/kalshi.py",
+  "error": "older trades not asked for",
+  "noticed": true
+ },
+ {
+  "file": "fetch/archive.py",
+  "error": "checksum ignored",
+  "noticed": true
+ }
+]
