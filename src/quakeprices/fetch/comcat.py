@@ -53,3 +53,18 @@ def fetch(archive: Archive, first_year: int, until: datetime, min_mag: float) ->
             raise RuntimeError(f"{name}: {rows} rows, but the service counts {count}")
         rows_total += rows
     return {"rows": rows_total, "windows": len(windows(first_year, until))}
+
+
+def fetch_histories(archive: Archive, ids: list[str]) -> dict[str, int]:
+    """Every version of each event, with the time at which the USGS published it.
+
+    The catalogue shows only the latest magnitude. The detail of an event also lists the replaced
+    versions of its origin, from which ``versions.py`` finds what was known at a moment.
+    """
+    for event in ids:
+        archive.get(
+            f"detail/{event}.json",
+            f"{API}/query",
+            {"eventid": event, "format": "geojson", "includesuperseded": "true"},
+        )
+    return {"events": len(ids)}

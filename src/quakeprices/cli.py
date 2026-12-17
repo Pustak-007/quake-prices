@@ -1,4 +1,4 @@
-"""Command line: ``quakeprices fetch-comcat`` and ``quakeprices fetch-kalshi``."""
+"""Command line: fetch the catalogue, its earlier versions and the markets; verify the files."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .catalog import day, load
 from .fetch import comcat, kalshi
 from .fetch.archive import Archive
 
@@ -22,8 +23,11 @@ def main() -> None:
     quakes.add_argument("--min-mag", type=float, default=4.5)
     markets = commands.add_parser("fetch-kalshi", help="markets, candles and trades")
     markets.add_argument("--day", default=f"{datetime.now(UTC):%Y-%m-%d}", help="folder name")
+    versions = commands.add_parser("fetch-versions", help="earlier magnitudes of recent events")
+    versions.add_argument("--since", required=True, help="UTC day")
+    versions.add_argument("--out", type=Path, required=True, help="folder for the histories")
     check = commands.add_parser("verify", help="compare the stored files with their checksums")
-    for sub in (quakes, markets, check):
+    for sub in (quakes, markets, versions, check):
         sub.add_argument("folder", type=Path)
     args = parser.parse_args()
 
@@ -32,6 +36,9 @@ def main() -> None:
         out = comcat.fetch(Archive(args.folder), args.first_year, until, args.min_mag)
     elif args.command == "fetch-kalshi":
         out = kalshi.fetch(Archive(args.folder, per_second=8), args.day)
+    elif args.command == "fetch-versions":
+        recent = load(args.folder)[0].since(day(args.since))
+        out = comcat.fetch_histories(Archive(args.out, per_second=2), recent.id.tolist())
     else:
         bad = Archive(args.folder).verify()
         out = {"files": len(Archive(args.folder).manifest()), "bad": len(bad)}
