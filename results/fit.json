@@ -353,7 +353,7 @@
      "high": 1.0848969312100072
     }
    },
-   "seconds": 1.7829218750121072,
+   "seconds": 1.5919906670460477,
    "gain_per_event_over_poisson": 0.13034203501974626,
    "residuals": {
     "n": 59430,
@@ -367,8 +367,8 @@
    },
    "fast_minus_slow": 5.521724233403802e-08,
    "evaluation_seconds": {
-    "fast": 0.04069337499095127,
-    "all_pairs": 22.95607816701522
+    "fast": 0.03597116703167558,
+    "all_pairs": 20.8711585419951
    },
    "share_of_rate_from_background": 0.2781806324146912,
    "by_year": [
@@ -590,7 +590,7 @@
      "high": 0.9945944007336088
     }
    },
-   "seconds": 3.0833729159785435,
+   "seconds": 2.7694674170343205,
    "gain_per_event_over_poisson": 0.164853711447677,
    "residuals": {
     "n": 43625,
@@ -604,8 +604,8 @@
    },
    "fast_minus_slow": 5.841138772666454e-08,
    "evaluation_seconds": {
-    "fast": 0.03743154200492427,
-    "all_pairs": 18.93872754095355
+    "fast": 0.03512566699646413,
+    "all_pairs": 18.18645979097346
    },
    "share_of_rate_from_background": 1.3367173667210943e-06,
    "by_year": [
@@ -777,7 +777,7 @@
      "high": 1.0061894821125004
     }
    },
-   "seconds": 2.7094953750493005,
+   "seconds": 2.578240457980428,
    "gain_per_event_over_poisson": 0.20121665462620764,
    "residuals": {
     "n": 28987,
@@ -791,8 +791,8 @@
    },
    "fast_minus_slow": 4.079629434272647e-08,
    "evaluation_seconds": {
-    "fast": 0.033081832982134074,
-    "all_pairs": 14.008583832997829
+    "fast": 0.03268237499287352,
+    "all_pairs": 13.78468854201492
    },
    "share_of_rate_from_background": 1.2363570792882718e-06,
    "by_year": [

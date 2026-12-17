@@ -203,5 +203,70 @@
   "file": "score.py",
   "error": "blocks repeat one day",
   "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "versions from the future used",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "late arrival replaces a newer version",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "newest source shown, not the heaviest",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "deleted products still shown",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "deleted events shown for ever",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "event dated after the moment used",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "early magnitudes cut, not rounded",
+  "noticed": true
+ },
+ {
+  "file": "fetch/comcat.py",
+  "error": "deleted events not asked for",
+  "noticed": true
+ },
+ {
+  "file": "layers.py",
+  "error": "load with the wrong sign",
+  "noticed": true
+ },
+ {
+  "file": "layers.py",
+  "error": "Student law replaced by the normal one",
+  "noticed": true
+ },
+ {
+  "file": "layers.py",
+  "error": "load on the whole term",
+  "noticed": true
+ },
+ {
+  "file": "layers.py",
+  "error": "spread paid on what is left after the loss",
+  "noticed": true
+ },
+ {
+  "file": "layers.py",
+  "error": "every term one year long",
+  "noticed": true
  }
 ]

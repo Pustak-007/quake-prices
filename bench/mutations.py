@@ -1,12 +1,15 @@
 """Plants errors in a copy of the code and checks that the tests notice.
 
 python bench/mutations.py results/mutations.json
+
+The number of tests that pass without any planted error goes to results/tests.json.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,10 +75,13 @@ ERRORS = [
 ]  # fmt: skip
 
 
-def passes(source: Path) -> bool:
+def passing(source: Path) -> int:
+    """How many tests pass; 0 if any fails."""
     env = {**os.environ, "PYTHONPATH": str(source), "NUMBA_CACHE_DIR": str(source / "cache")}
     command = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"]
-    return subprocess.run(command, cwd=ROOT, env=env, capture_output=True).returncode == 0
+    run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+    found = re.search(r"(\d+) passed", run.stdout)
+    return int(found[1]) if run.returncode == 0 and found else 0
 
 
 def main(out: Path) -> None:
@@ -90,10 +96,13 @@ def main(out: Path) -> None:
                 if text.count(old) != 1:
                     raise SystemExit(f"{name}: {old!r} occurs {text.count(old)} times")
                 path.write_text(text.replace(old, new))
-            noticed = not passes(source)
-            if not name and noticed:
-                raise SystemExit("the tests fail without any planted error")
-            if name:
+            tests = passing(source)
+            if not name:
+                if tests == 0:
+                    raise SystemExit("the tests fail without any planted error")
+                out.with_name("tests.json").write_text(json.dumps({"tests": tests}) + "\n")
+            else:
+                noticed = tests == 0
                 rows.append({"file": name, "error": what, "noticed": noticed})
                 print("noticed" if noticed else "MISSED ", name, what, flush=True)
     out.write_text(json.dumps(rows, indent=1) + "\n")

@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,bench]"
+      - run: ruff check . && ruff format --check .
+      - run: mypy
+      - run: pytest -q
+      - run: python examples/one_day.py
+      - name: Paper numbers still follow from the stored results
+        run: |
+          python paper/make.py
+          git diff --exit-code paper/results.tex paper/tables README.md

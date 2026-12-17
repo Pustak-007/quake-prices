@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "quake-prices"
 version = "0.1.0"
-description = "Pricing earthquake tail contracts with a self-exciting point process"
+description = "Forecasting the largest earthquake of a day with a self-exciting process, and pricing a layer on it"
 requires-python = ">=3.12"
 authors = [{ name = "Pustak Poudel" }]
 dependencies = [
@@ -37,6 +37,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "bench/mutations.py" = ["E501"]  # a table
+"paper/make.py" = ["E501"]  # sentences of the README
 
 [tool.mypy]
 python_version = "3.12"

@@ -211,6 +211,7 @@ def plot(
     axis = axes[2]
     axis.plot(years, seen / expected, "o-", color=BLUE, ms=3, lw=1)
     axis.axhline(1, color=ORANGE, lw=1, ls="--")
+    axis.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True, nbins=5))
     axis.set_title("Events per year over expected", loc="left", color=INK, fontsize=10)
     out.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(out, dpi=160)
