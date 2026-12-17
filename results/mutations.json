@@ -128,5 +128,80 @@
   "file": "fetch/archive.py",
   "error": "checksum ignored",
   "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "event at the moment of the forecast used",
+  "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "aftershocks of new events forgotten",
+  "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "background of one day only",
+  "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "Poisson strike without rounding",
+  "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "strike itself counted as below",
+  "noticed": true
+ },
+ {
+  "file": "forecast.py",
+  "error": "series for slow decay rates",
+  "noticed": false
+ },
+ {
+  "file": "forecast.py",
+  "error": "ends of a step swapped",
+  "noticed": false
+ },
+ {
+  "file": "daily.py",
+  "error": "fit sees an event at its end",
+  "noticed": true
+ },
+ {
+  "file": "daily.py",
+  "error": "magnitude law from all years",
+  "noticed": true
+ },
+ {
+  "file": "daily.py",
+  "error": "recent rate sees the day itself",
+  "noticed": true
+ },
+ {
+  "file": "daily.py",
+  "error": "past days at the strike count as below",
+  "noticed": true
+ },
+ {
+  "file": "score.py",
+  "error": "magnitude at the strike does not reach it",
+  "noticed": true
+ },
+ {
+  "file": "score.py",
+  "error": "day after the period counted",
+  "noticed": true
+ },
+ {
+  "file": "score.py",
+  "error": "blocks half as long",
+  "noticed": true
+ },
+ {
+  "file": "score.py",
+  "error": "blocks repeat one day",
+  "noticed": true
  }
 ]

@@ -47,7 +47,7 @@ ERRORS = [
     ("forecast.py", "tail = law.survival(np.asarray(strikes) / 10 - WIDTH / 2)", "tail = law.survival(np.asarray(strikes) / 10)", "Poisson strike without rounding"),
     ("forecast.py", "bins(law)[0] < np.asarray(strikes)", "bins(law)[0] <= np.asarray(strikes)", "strike itself counted as below"),
     ("forecast.py", "0.5 - x / 6 + x**2 / 24", "0.5 - x / 3 + x**2 / 24", "series for slow decay rates"),
-    ("forecast.py", "whole - new, new,", "new, whole - new,", "ends of a step swapped"),
+    ("forecast.py", "fade, old, new, kernel", "fade, new, old, kernel", "ends of a step swapped"),
     ("daily.py", "past = time < cut", "past = time <= cut", "fit sees an event at its end"),
     ("daily.py", "tenth[time >= LAW_START]", "tenth", "magnitude law from all years"),
     ("daily.py", "np.searchsorted(time, moments) - np", "np.searchsorted(time, moments + 1) - np", "recent rate sees the day itself"),

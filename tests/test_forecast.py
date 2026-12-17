@@ -14,6 +14,7 @@ from quakeprices.forecast import (
     poisson_none,
     solve,
     states,
+    step_weights,
 )
 from quakeprices.magnitudes import Plain, Tapered, at_least, sample
 from quakeprices.simulate import simulate
@@ -93,6 +94,39 @@ def test_second_generation_by_quadrature() -> None:
     k = 1e-5  # a second difference in k removes the constant and the linear term exactly
     got = (solved(2 * k) - 2 * solved(k) + solved(0.0)) / (2 * k * k)
     assert got == pytest.approx(quad(second, 0, 1, epsrel=1e-7)[0], rel=1e-3)
+
+
+def test_one_step_by_quadrature() -> None:
+    """v is the time back from the new end of the step, where F has its new value."""
+    step, rates = 0.3, np.array([1e-9, 3e-3 * 0.99, 4e-3, 1.0, 50.0])  # both sides of the series
+    fade, old, new = (a[0] for a in step_weights(np.array([step]), rates))
+    for j, r in enumerate(rates):
+        at_old = quad(lambda v, r=r: math.exp(-r * v) * v / step, 0, step, epsrel=1e-13)[0]
+        at_new = quad(lambda v, r=r: math.exp(-r * v) * (1 - v / step), 0, step, epsrel=1e-13)[0]
+        assert fade[j] == pytest.approx(math.exp(-r * step), rel=1e-14)
+        assert old[j] == pytest.approx(at_old, rel=1e-9)
+        assert new[j] == pytest.approx(at_new, rel=1e-9)
+
+
+def test_reach_weighs_the_right_end_of_the_window() -> None:
+    """First order in k, on a coarse grid: fast decay rates see F near the end of the window."""
+    law, k = Plain(1.0, 5.0), 1e-6
+    tenth, mass = bins(law)
+    low = tenth < 60
+    size = float(mass[~low].sum() * (mass * np.exp(tenth / 10 - 5))[low].sum())
+
+    def reach(k: float) -> np.ndarray:
+        q = Params(1.0, k, 1.0, 0.05, 1.1)
+        return solve(q, law, 1.0, below(law, np.array([60])), 100).reach[0]
+
+    got = (reach(k) - reach(0.0)) / k
+    for j in (int(np.argmin(np.abs(np.log(decay_rates() / r)))) for r in (1.0, 30.0, 300.0)):
+        r = decay_rates()[j]
+        slow = quad(
+            lambda v, r=r: math.exp(-r * v) * float(kernel_integral(np.array(1 - v), 0.05, 1.1)),
+            0, 1, epsrel=1e-10, limit=400, points=(1 / r,),
+        )[0]  # fmt: skip
+        assert got[j] == pytest.approx(size * slow, rel=1e-3)
 
 
 def test_error_falls_with_the_square_of_the_step() -> None:

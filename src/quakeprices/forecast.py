@@ -77,6 +77,21 @@ def grid(length: float, c: float, points: int) -> np.ndarray:
     return s
 
 
+def step_weights(step: np.ndarray, rates: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """What one step does to an integral of exp(-rate v) F(now - v): steps x rates.
+
+    The integral so far fades by the first factor. The new piece is exact for F linear over the
+    step: second factor times F at its old end, plus third factor times F at its new end.
+    """
+    x = step[:, None] * rates
+    whole = exprel(-x) * step[:, None]
+    small = x < 1e-3  # below it the closed form loses its digits
+    safe = np.where(small, 1.0, x)
+    rising = np.where(small, 0.5 - x / 6 + x**2 / 24, (1 - exprel(-safe)) / safe)
+    new = rising * step[:, None]
+    return np.exp(-x), whole - new, new
+
+
 def solve(
     params: Params, law: MagnitudeLaw, length: float, factors: np.ndarray, points: int = POINTS
 ) -> Window:
@@ -86,16 +101,9 @@ def solve(
         raise ValueError("one factor per magnitude bin is needed")
     rates = decay_rates()
     s = grid(length, params.c, points)
-    x = np.diff(s)[:, None] * rates
-    fade = np.exp(-x)
-    whole = exprel(-x) * np.diff(s)[:, None]  # integral of exp(-rate v) over a step
-    # The same with a factor that rises from 0 at the old end of the step to 1 at the new one.
-    small = x < 1e-3
-    safe = np.where(small, 1.0, x)
-    rising = np.where(small, 0.5 - x / 6 + x**2 / 24, (1 - exprel(-safe)) / safe)
-    new = rising * np.diff(s)[:, None]
+    fade, old, new = step_weights(np.diff(s), rates)
     f, reach = _solve(
-        fade, whole - new, new, kernel_weights(params.c, params.p, rates),
+        fade, old, new, kernel_weights(params.c, params.p, rates),
         params.k * np.exp(params.alpha * (tenth / 10 - law.low)), (factors * mass).astype(complex),
     )  # fmt: skip
     background = (f[:, 1:] + f[:, :-1]) @ np.diff(s) / 2
