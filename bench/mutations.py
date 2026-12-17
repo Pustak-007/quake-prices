@@ -41,6 +41,21 @@ ERRORS = [
     ("fetch/kalshi.py", "if not cursor:", "if True:", "only the first page"),
     ("fetch/kalshi.py", "if not old and", "if False and", "older trades not asked for"),
     ("fetch/archive.py", "if not same:", "if False:", "checksum ignored"),
+    ("forecast.py", "time[e] < moments[d]", "time[e] <= moments[d]", "event at the moment of the forecast used"),
+    ("forecast.py", "known += w[j] * reach[r, j]", "known += 0 * reach[r, j]", "aftershocks of new events forgotten"),
+    ("forecast.py", "-q.mu * days * self.background", "-q.mu * self.background", "background of one day only"),
+    ("forecast.py", "tail = law.survival(np.asarray(strikes) / 10 - WIDTH / 2)", "tail = law.survival(np.asarray(strikes) / 10)", "Poisson strike without rounding"),
+    ("forecast.py", "bins(law)[0] < np.asarray(strikes)", "bins(law)[0] <= np.asarray(strikes)", "strike itself counted as below"),
+    ("forecast.py", "0.5 - x / 6 + x**2 / 24", "0.5 - x / 3 + x**2 / 24", "series for slow decay rates"),
+    ("forecast.py", "whole - new, new,", "new, whole - new,", "ends of a step swapped"),
+    ("daily.py", "past = time < cut", "past = time <= cut", "fit sees an event at its end"),
+    ("daily.py", "tenth[time >= LAW_START]", "tenth", "magnitude law from all years"),
+    ("daily.py", "np.searchsorted(time, moments) - np", "np.searchsorted(time, moments + 1) - np", "recent rate sees the day itself"),
+    ("daily.py", "largest[:, None] < STRIKES", "largest[:, None] <= STRIKES", "past days at the strike count as below"),
+    ("score.py", "strikes, largest, side=\"right\"", "strikes, largest, side=\"left\"", "magnitude at the strike does not reach it"),
+    ("score.py", "time < first + days", "time <= first + days + 1", "day after the period counted"),
+    ("score.py", "rng.random(n) < 1 / block", "rng.random(n) < 2 / block", "blocks half as long"),
+    ("score.py", "+ np.arange(n) - starts[place]", "+ 0 * starts[place]", "blocks repeat one day"),
 ]  # fmt: skip
 
 

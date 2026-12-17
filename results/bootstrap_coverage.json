@@ -1,0 +1,134 @@
+{
+ "series": 1000,
+ "draws": 600,
+ "cases": [
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.0,
+   "skewed": false,
+   "coverage": 0.941,
+   "wrongly_positive": 0.035
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.0,
+   "skewed": true,
+   "coverage": 0.939,
+   "wrongly_positive": 0.023
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.3,
+   "skewed": false,
+   "coverage": 0.947,
+   "wrongly_positive": 0.028
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.3,
+   "skewed": true,
+   "coverage": 0.935,
+   "wrongly_positive": 0.037
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.6,
+   "skewed": false,
+   "coverage": 0.941,
+   "wrongly_positive": 0.027
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.6,
+   "skewed": true,
+   "coverage": 0.943,
+   "wrongly_positive": 0.024
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.8,
+   "skewed": false,
+   "coverage": 0.922,
+   "wrongly_positive": 0.035
+  },
+  {
+   "days": 3897,
+   "mean_block": 30.0,
+   "correlation": 0.8,
+   "skewed": true,
+   "coverage": 0.936,
+   "wrongly_positive": 0.031
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.0,
+   "skewed": false,
+   "coverage": 0.917,
+   "wrongly_positive": 0.043
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.0,
+   "skewed": true,
+   "coverage": 0.916,
+   "wrongly_positive": 0.027
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.3,
+   "skewed": false,
+   "coverage": 0.914,
+   "wrongly_positive": 0.04
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.3,
+   "skewed": true,
+   "coverage": 0.904,
+   "wrongly_positive": 0.031
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.6,
+   "skewed": false,
+   "coverage": 0.852,
+   "wrongly_positive": 0.075
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.6,
+   "skewed": true,
+   "coverage": 0.858,
+   "wrongly_positive": 0.065
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.8,
+   "skewed": false,
+   "coverage": 0.775,
+   "wrongly_positive": 0.129
+  },
+  {
+   "days": 106,
+   "mean_block": 7.0,
+   "correlation": 0.8,
+   "skewed": true,
+   "coverage": 0.767,
+   "wrongly_positive": 0.113
+  }
+ ]
+}
