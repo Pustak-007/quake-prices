@@ -71,9 +71,7 @@ def test_simulated_catalogues_pass_the_residual_test_and_a_wrong_rate_fails() ->
     n = len(t) - data.first
 
     def check(q: Params) -> tuple[float, float, float]:
-        ends = Data(np.append(t, 4000 - 1e-9), np.append(data.excess, 0), 1000, 4000)
-        path = compensator(q, ends)
-        r = residuals(path[:-1], path[-1])
+        r = residuals(*compensator(q, data))
         assert r.n == n
         return r.ks_p, r.lag_p, r.path_p
 
@@ -87,7 +85,7 @@ def test_steps_of_many_catalogues_are_exponential() -> None:
     steps = []
     for _ in range(40):
         t, m = simulate(TRUE, LAW, 0, 400, rng)
-        steps.append(np.diff(compensator(TRUE, as_data(t, m, 0, 400))))
+        steps.append(np.diff(compensator(TRUE, as_data(t, m, 0, 400))[0]))
     assert kstest(np.concatenate(steps), "expon").pvalue > 0.001
 
 

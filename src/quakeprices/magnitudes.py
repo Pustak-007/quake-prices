@@ -61,6 +61,36 @@ class Tapered:
         return result
 
 
+@dataclass(frozen=True)
+class Empirical:
+    """Observed shares per bin below ``join``, and a plain law above it.
+
+    The catalogue is not one straight Gutenberg-Richter line from 5.0 up: small events carry
+    body-wave and large ones moment magnitudes. This law takes the counts as they are where there
+    are many, and uses a law only where there are few.
+    """
+
+    low: float
+    join: float
+    shares: tuple[float, ...]  # survival at the lower edges of the bins from ``low`` to ``join``
+    tail_b: float
+
+    def survival(self, edge: np.ndarray) -> np.ndarray:
+        start = self.low - WIDTH / 2
+        m = np.maximum(np.asarray(edge, dtype=float), start)
+        edges = start + WIDTH * np.arange(len(self.shares))
+        inside = np.interp(m, edges, np.log(self.shares))
+        result: np.ndarray = np.exp(inside - self.tail_b * LN10 * np.maximum(m - edges[-1], 0))
+        return result
+
+
+def fit_empirical(counts: np.ndarray, low: float, join: float = 6.5) -> Empirical:
+    cut = round((join - low) / WIDTH)
+    tail = fit_plain(counts[cut:], join)
+    above = np.cumsum(counts[::-1])[::-1] / counts.sum()
+    return Empirical(low, join, tuple(above[: cut + 1].tolist()), tail.law.b)
+
+
 def at_least(law: MagnitudeLaw, strike: np.ndarray) -> np.ndarray:
     """P(magnitude shown with one decimal >= strike): the strike's bin starts 0.05 lower."""
     return law.survival(np.asarray(strike) - WIDTH / 2)

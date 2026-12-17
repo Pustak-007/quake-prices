@@ -10,6 +10,7 @@ from quakeprices.magnitudes import (
     aki_density_b,
     at_least,
     corner_interval,
+    fit_empirical,
     fit_plain,
     fit_tapered,
     histogram,
@@ -89,6 +90,18 @@ def test_tapered_fit_recovers_the_corner_and_knows_when_there_is_none() -> None:
     straight = histogram(sample(Plain(1.0, 5.0), 5_000, rng), 5.0)
     assert fit_tapered(straight, 5.0).p_value > 0.01
     assert corner_interval(straight, 5.0)[1] == np.inf
+
+
+def test_empirical_law_repeats_the_counts_and_extends_them() -> None:
+    counts = histogram(sample(Plain(1.0, 5.0), 50_000, np.random.default_rng(5)), 5.0)
+    law = fit_empirical(counts, 5.0, 6.5)
+    for strike in (5.0, 5.3, 6.0, 6.5):
+        seen = counts[round((strike - 5) * 10) :].sum() / counts.sum()
+        assert at_least(law, np.array([strike]))[0] == pytest.approx(seen, rel=1e-12)
+    ratio = at_least(law, np.array([7.5]))[0] / at_least(law, np.array([6.5]))[0]
+    assert ratio == pytest.approx(10**-law.tail_b, rel=1e-12)
+    drawn = sample(law, 400_000, np.random.default_rng(6))
+    assert np.mean(drawn >= 60) == pytest.approx(counts[10:].sum() / counts.sum(), rel=0.03)
 
 
 def test_histogram_refuses_events_below_the_threshold() -> None:

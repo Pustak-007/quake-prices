@@ -136,8 +136,27 @@ def test_the_future_does_not_change_a_rate() -> None:
 def test_compensator_is_the_integral_of_the_rate() -> None:
     data = random_data(5, 25)
     for q in (TYPICAL, LONG_MEMORY):
-        for value, t in zip(compensator(q, data), data.time[data.first :], strict=True):
+        path, total = compensator(q, data)
+        for value, t in zip(path, data.time[data.first :], strict=True):
             assert value == pytest.approx(slow_integral(q, data, data.start, t), rel=1e-7)
+        assert total == pytest.approx(slow_integral(q, data, data.start, data.end), rel=1e-7)
+
+
+def test_compensator_agrees_with_the_likelihood() -> None:
+    """log-likelihood = sum of log rates - expected count, from two separate computations."""
+    data = random_data(9)
+    logs = float(np.log(rates_at_events(TYPICAL, data)).sum())
+    value = log_likelihood(TYPICAL, data)[0]
+    assert compensator(TYPICAL, data)[1] == pytest.approx(logs - value, rel=1e-8)
+
+
+def test_compensator_without_history_or_events() -> None:
+    none = Data(np.zeros(0), np.zeros(0), 2.0, 10.0)
+    assert compensator(TYPICAL, none)[1] == pytest.approx(0.5 * 8)
+    late = Data(np.array([5.0]), np.array([1.0]), 2.0, 10.0)  # history does not reach the start
+    path, total = compensator(TYPICAL, late)
+    assert path[0] == pytest.approx(0.5 * 3)
+    assert total == pytest.approx(slow_integral(TYPICAL, late, 2.0, 10.0), rel=1e-8)
 
 
 def test_bad_data_are_refused() -> None:

@@ -216,33 +216,43 @@ def log_likelihood(params: Params, data: Data) -> tuple[float, np.ndarray]:
     return value, gradient
 
 
-def compensator(params: Params, data: Data) -> np.ndarray:
-    """Expected number of events from ``start`` to each event of the window, by exact integrals.
+def compensator(params: Params, data: Data) -> tuple[np.ndarray, float]:
+    """Expected number of events from ``start`` to each event of the window, and to its end.
 
-    Costs n^2 / 2, in compiled code and only used once per fit.
+    Between two events every running sum fades by itself, so its integral is closed form too and the
+    whole path costs no more than one likelihood.
     """
-    boost = params.k * np.exp(params.alpha * data.excess)
-    result: np.ndarray = _compensator(
-        data.time, boost, data.start, data.first, params.mu, params.c, params.p
-    )
-    return result
+    rates = decay_rates()
+    w = params.k * kernel_weights(params.c, params.p, rates)
+    boost = np.exp(params.alpha * data.excess)
+    path = _path(np.append(data.time, data.end), np.append(boost, 0.0), data.start, rates, w)
+    moments = np.append(data.time[data.first :], data.end)
+    total = params.mu * (moments - data.start) + path[data.first :]
+    return total[:-1], float(total[-1])
 
 
 @njit(cache=True)
-def _compensator(time, boost, start, first, mu, c, p):  # type: ignore[no-untyped-def]
-    def integral(t):  # type: ignore[no-untyped-def]
-        log = np.log1p(t / c)
-        x = (1 - p) * log
-        return c ** (1 - p) * log * (np.expm1(x) / x if abs(x) > 1e-12 else 1.0)
-
-    n = len(time)
-    out = np.empty(n - first)
-    before = np.empty(n)
-    for i in range(n):
-        before[i] = integral(max(start - time[i], 0.0))
-    for e in range(first, n):
-        total = mu * (time[e] - start)
-        for i in range(e):
-            total += boost[i] * (integral(time[e] - time[i]) - before[i])
-        out[e - first] = total
+def _path(time, boost, start, rates, w):  # type: ignore[no-untyped-def]
+    """Triggered part of the compensator at each time; zero before ``start``."""
+    k = len(rates)
+    state = np.zeros(k)
+    out = np.zeros(len(time))
+    total = 0.0
+    now = time[0]
+    for e in range(len(time)):
+        # Cross the start of the window in two steps, and count only the second.
+        for stop, counts in ((min(max(start, now), time[e]), now >= start), (time[e], True)):
+            wait = stop - now
+            if wait > 0:
+                gained = 0.0
+                for j in range(k):
+                    fade = np.expm1(-rates[j] * wait)  # minus the share that dies
+                    gained -= w[j] * state[j] * fade / rates[j]
+                    state[j] += state[j] * fade
+                if counts and stop > start:
+                    total += gained
+                now = stop
+        out[e] = total
+        for j in range(k):
+            state[j] += boost[e]
     return out
