@@ -115,3 +115,24 @@ One primary number per part. All others are secondary and reported in full, what
   `results/download.json` the first quote after such an hour always equals the last one before it, and no minute
   candle falls inside one. So "the hourly candle that ends at that moment" means the last one that ended by
   then.
+- 2026-12-18, before any score: details of Part A that were left open.
+  - The test days are 2016-01-01 to 2026-09-01, both included. Events of M5.0 or more from 1973 on excite.
+  - B1 uses the events per day from 2000 to the 1 January of the refit, B2 those of the 365 days before the forecast.
+  - The bootstrap wraps around the end of the period, and the interval is the 2.5% to 97.5% range of the resampled
+    means. Its coverage on simulated dependent series is reported with it.
+  - Reliability tables have the edges 0, 0.02, 0.05, 0.1, 0.2, 0.3, ..., 0.9, 1.
+  - N-test: the yearly count is compared with its exact distribution under the daily forecasts, not with a Poisson law,
+    which would be too narrow because aftershocks come in groups.
+- 2026-12-18, before any score: the code is first run on the choice years with models fitted to 2010, to find errors. The
+  choice of the model does not change after it.
+- 2026-12-18, before any price was compared: the fee. Read in a browser on the exchange's site: its fee schedule
+  (PDF of 7 July 2026, table of general trading fees) and its fee page, where no change was announced and the daily series is
+  not among the exceptions. The page with the formula did not render. 0.07 x contracts x P x (1 - P), rounded up to a
+  cent, gives all 15 rows of the table that were read, for 1 and for 100 contracts; 0.069 and 0.071 do not. For one contract
+  that is $0.01 or $0.02.
+- 2026-12-18: seen since this rule was written, all in the market period: one event of 2 September (M6.2), while testing
+  the download of earlier magnitudes; that strike 5.6 of 17 October closed early, so it paid; and how long markets were
+  open, without their names.
+- 2026-12-18, before any price was compared: **Part B is on hold.** The exchange's developer agreement (v1.1), read after the
+  download, binds every user of the API, limits its use to a member's own trading, and forbids storing the data for other
+  purposes or sharing it without written permission. No price, quote or settlement has been evaluated.
