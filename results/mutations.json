@@ -157,12 +157,12 @@
  {
   "file": "forecast.py",
   "error": "series for slow decay rates",
-  "noticed": false
+  "noticed": true
  },
  {
   "file": "forecast.py",
   "error": "ends of a step swapped",
-  "noticed": false
+  "noticed": true
  },
  {
   "file": "daily.py",

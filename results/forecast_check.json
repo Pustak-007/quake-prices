@@ -149,10 +149,10 @@
   }
  },
  "seconds": {
-  "solve_once_per_model": 0.0016249999753199518,
-  "memory_of_the_history_for_all_days": 0.023044666973873973,
-  "forecasts_for_all_days": 0.0005843749968335032,
-  "one_simulated_day": 0.0018876249669119716
+  "solve_once_per_model": 0.0016008339589461684,
+  "memory_of_the_history_for_all_days": 0.0229605829808861,
+  "forecasts_for_all_days": 0.0005957080284133554,
+  "one_simulated_day": 0.001915499975439161
  },
  "days": 4017,
  "past_events": 70410
