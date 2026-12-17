@@ -3,7 +3,7 @@
     python bench/reproduce.py DATA 2026-12-17
 
 DATA holds the folders ``usgs`` and ``kalshi`` written by the two fetch commands; the date is the
-name of the listing folder. Takes about fifteen minutes on an Apple M3, most of it for the recovery study.
+name of the listing folder. The recovery study takes most of the time.
 """
 
 import subprocess
