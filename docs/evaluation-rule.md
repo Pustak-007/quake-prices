@@ -159,3 +159,10 @@ One primary number per part. All others are secondary and reported in full, what
   value is computed: a three-year bond that loses its principal in a straight line from M8.5 (attachment) to M9.0 (exhaustion)
   by the largest magnitude anywhere, and one-year digital layers at 7.5, 8.0, 8.5 and 9.0. The Wang parameter is taken
   from a published fit to cat bonds, with the spread between published values shown as a range.
+- 2026-12-18, before any value of the cat-bond section was computed: its details. Loss of principal 0 at 8.5, then 20% for each 0.1 up to
+  100% at 9.0, by the magnitude shown with one decimal. Wang parameters from Galeotti, Guertler and Winkelvos (working paper IF29V4,
+  version of 13 October 2011), who fit spreads of cat bonds issued from 1999 on. Main: Student-t version of Table 1, lambda 0.471 with 7 degrees of
+  freedom. Range: the other three fits, {0.499, 8} of Table 2 and the normal version with 0.673 and 0.648. The transform
+  is applied to the chance of each year. Three magnitude laws (plain, tapered, empirical) and two starting days (17 December 2026, and
+  the day after the largest event of the test years) show how much the physical chance itself is uncertain. The plain Poisson rate and
+  the count of such events since 1973 are given beside it.
