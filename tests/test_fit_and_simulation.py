@@ -146,3 +146,14 @@ def test_parameter_on_the_edge_has_no_error_and_the_others_keep_theirs() -> None
     assert found.at_bound == (0,)
     assert np.isnan(found.errors()[0])
     assert np.all(np.isfinite(found.errors()[1:]))
+
+
+def test_correlation_is_between_neighbours() -> None:
+    """Steps that repeat every second value: neighbours are independent, the next but one equal."""
+    rng = np.random.default_rng(6)
+    steps = np.repeat(rng.exponential(size=(1000, 2)), 2, axis=0).ravel()
+    path = np.cumsum(steps)
+    found = residuals(path, float(path[-1])).lag_correlation
+    assert abs(found) < 0.1
+    pairs = np.cumsum(np.repeat(rng.exponential(size=2000), 2))  # here neighbours are equal
+    assert 0.4 < residuals(pairs, float(pairs[-1])).lag_correlation < 0.6

@@ -21,7 +21,7 @@ from typing import Any
 
 import numpy as np
 
-from .catalog import day, tenths
+from .catalog import Catalog, day, distance_km, tenths
 from .fetch.archive import Archive
 
 MS = 86400e3  # milliseconds in a day
@@ -121,6 +121,13 @@ def load_deleted(folder: Path) -> list[Deleted]:
         )
         for r in rows
     ]  # fmt: skip
+
+
+def has_twin(event: Deleted, catalog: Catalog) -> bool:
+    """Is a deleted event a second copy of one that stayed: within 100 s and 1,000 km?"""
+    near_in_time = np.abs(catalog.time - event.time) * 86400 < 100
+    near = distance_km(catalog.lat, catalog.lon, event.lat, event.lon) < 1000
+    return bool(np.any(near_in_time & near))
 
 
 def known(

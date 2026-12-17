@@ -31,6 +31,7 @@ if __name__ == "__main__":
     run("bench/bootstrap_coverage.py", OUT / "bootstrap_coverage.json")
     run("bench/part_a.py", usgs, OUT / "choice_years.json", FIGURES, "choice")
     run("bench/part_a.py", usgs, OUT / "part_a.json", FIGURES, "test")
+    run("bench/after_review.py", usgs, OUT / "after_review.json")
     run("bench/revisions.py", usgs, versions, OUT / "revisions.json", FIGURES / "revisions.png")
     run("bench/cat_bond.py", usgs, OUT / "cat_bond.json")
     run("bench/mutations.py", OUT / "mutations.json")

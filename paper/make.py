@@ -1,6 +1,7 @@
 """Turns results/*.json into everything the paper and README take from them.
 
-    python paper/make.py
+    python paper/make.py                  # stops at a sentence that the results contradict
+    python paper/make.py --numbers-only   # warns instead, for results from a newer download
 
 Writes paper/results.tex (one LaTeX macro per number), paper/tables/*.tex, two figures and the
 block of results in README.md. No result is typed by hand. Sentences that make a claim without a
@@ -11,12 +12,14 @@ has to be changed.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import matplotlib
 import numpy as np
+from scipy.stats import binom
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -29,6 +32,7 @@ LAWS = ("empirical", "plain", "tapered")
 LAW_COLORS = {"empirical": ORANGE, "plain": YELLOW, "tapered": AQUA}
 
 macros: dict[str, str] = {}
+CHECK = "--numbers-only" not in sys.argv
 
 
 def load(name: str) -> Any:
@@ -37,7 +41,10 @@ def load(name: str) -> Any:
 
 def require(holds: bool, claim: str) -> None:
     if not holds:
-        raise SystemExit(f"the paper says something these results do not support: {claim}")
+        text = f"the paper says something these results do not support: {claim}"
+        if CHECK:
+            raise SystemExit(text)
+        print("warning:", text)
 
 
 def put(name: str, value: str | int) -> None:
@@ -80,6 +87,7 @@ def table(name: str, rows: list[list[str]]) -> None:
 
 
 def data(c: dict[str, Any]) -> None:
+    require([e["b_stability"] for e in c["eras"][-2:]] == [5.4, 5.4], "5.4 after 2005")
     put("rowsAll", c["download"]["rows"])
     put("notQuakes", c["download"]["not_earthquake"])
     law = c["law"][0]
@@ -180,7 +188,9 @@ def method(f: dict[str, Any]) -> None:
     )
 
 
-def test_years(a: dict[str, Any], b: dict[str, Any], choice: dict[str, Any]) -> None:
+def test_years(
+    a: dict[str, Any], b: dict[str, Any], choice: dict[str, Any], late: dict[str, Any]
+) -> None:
     put("testDays", a["days"])
     put("testEvents", a["events"])
     put("testFirst", day(a["first"]))
@@ -231,25 +241,58 @@ def test_years(a: dict[str, Any], b: dict[str, Any], choice: dict[str, Any]) -> 
                 percent(s["forecast"]["etas"]),
                 percent(s["forecast"]["B2"]),
                 percent(s["forecast"]["B3"]),
-                signed(1000 * s["brier_etas_minus_B2"]["value"], 2),
-                span(s["brier_etas_minus_B2"], 2, 1000),
+                signed(1000 * s["brier_etas_minus_B2"]["value"], 1),
+                span(s["brier_etas_minus_B2"], 1, 1000),
+                signed(1000 * other["value"], 1),
+                span(other, 1, 1000),
             ]
-            for s in a["strikes"]
+            for s, other in zip(a["strikes"], late["brier_etas_minus_B3"], strict=True)
         ],
     )
     clear = [s["strike"] for s in a["strikes"] if s["brier_etas_minus_B2"]["high"] < 0]
     require(clear == [5.2, 5.4, 5.6, 5.8, 6.0, 6.2], "clear Brier advantage up to 6.2 only")
+    clear = [s["strike"] for s in late["brier_etas_minus_B3"] if s["high"] < 0]
+    require(clear == [5.6, 5.8], "clear Brier advantage over B3 at 5.6 and 5.8 only")
     low = [s["strike"] for s in a["strikes"] if s["seen_minus_forecast"]["low"] > 0]
     require(low == [5.2, 5.4], "forecast too low at 5.2 and 5.4 only")
     require(all(s["seen_minus_forecast"]["high"] > 0 for s in a["strikes"]), "never too high")
     for s, n in zip(a["strikes"][:2], ("A", "B"), strict=True):
         put(f"low{n}", num(100 * s["seen_minus_forecast"]["value"], 1))
     put("daysSeven", a["strikes"][-1]["days_reached"])
-    shock = a["gain_over_B2_by_recent_shock"]
-    put("shockDays", shock[-1]["days"])
-    put("shockGain", num(shock[-1]["gain"], 3))
-    put("quietGain", num(shock[0]["gain"], 3))
-    put("quietShare", percent(shock[0]["share_of_total_gain"], 0))
+    require(
+        a["mean_log_score"]["B3"] > max(a["mean_log_score"][k] for k in ("B1", "B2")),
+        "B3 is the toughest of the three",
+    )
+    shock = late["gain_over_B3_by_recent_shock"]
+    put("shockDays", a["gain_over_B2_by_recent_shock"][-1]["days"])
+    for row, n in ((shock[-1], "shock"), (shock[0], "quiet")):
+        put(f"{n}ShareDays", percent(row["share_of_days"], 0))
+        put(f"{n}ShareGain", percent(row["share_of_total_gain"], 0))
+        put(f"{n}GainBThree", num(row["gain"], 3))
+    require(shock[0]["gain"] < shock[1]["gain"] < shock[2]["gain"], "the gain sits at clusters")
+    starts = {x["start"]: x["minus_B2"] for x in late["start_years"]}
+    put("startLow", num(min(starts.values()), 4))
+    put("startHigh", num(max(starts.values()), 4))
+    require(min(starts, key=starts.__getitem__) == 2000, "the chosen start year gains least")
+    roll = {x["window"]: x["gain"] for x in late["rolling_shares"]}
+    put("rollLow", num(roll[1825]["value"], 3))
+    put("rollLowRange", span(roll[1825], 3))
+    put("rollHigh", num(roll[730]["value"], 3))
+    require(
+        all(roll[1825]["value"] <= x["value"] <= roll[730]["value"] for x in roll.values()),
+        "windows",
+    )
+    require(all(x["low"] > 0 for x in roll.values()), "ahead of every window")
+    sim = late["simulated_years"]
+    put("simYears", sim["years"])
+    put("simCover", percent(sim["coverage"], 0))
+    put(
+        "yearAhead",
+        " to ".join(
+            f"{round(x):,}".replace(",", "{,}") for x in sim["range_at_the_start_of_the_year"]
+        ),
+    )
+    put("twoByChance", percent(float(binom.sf(1, len(a["counts"]), 0.05)), 0))
     out = [c for c in a["counts"] if not c["low"] <= c["seen"] <= c["high"]]
     put("countsAll", len(a["counts"]))
     require([c["year"] for c in out] == [2020, 2021], "two years outside, 2020 and 2021")
@@ -305,6 +348,11 @@ def revisions(r: dict[str, Any]) -> None:
     require(
         len(ghosts) == 2 and all(g["mag"] == 7 and g["time"][:10] == "2026-10-24" for g in ghosts),
         "one false M7.0 report under two codes",
+    )
+    require(all(g["removed"][:13] == "2026-10-26 15" for g in ghosts), "removed after 2.5 days")
+    require(
+        r["changes"]["before_october"]["by_two_or_more"] > c["by_two_or_more"],
+        "older ones changed more",
     )
     put("verDays", r["days"])
     table(
@@ -363,13 +411,31 @@ def layer(c: dict[str, Any], p: dict[str, Any]) -> None:
                 f"{percent(min(r['spread'].values()))} to {percent(max(r['spread'].values()))}",
                 num(r["multiple"][main], 1),
             ]
-            for law in LAWS
-            for r in [rows[law, "end_of_data"]]
+            for law, start in [*((x, "end_of_data") for x in LAWS), ("count since 1973", "burn")]
+            for r in [rows[law, start]]
         ],
     )
     best = rows["tapered", "end_of_data"]
     put("bondPlain", percent(best["spread_without_load"]))
-    put("bondLoaded", percent(best["spread"][main]))
+    middle = rows["plain", "end_of_data"]
+    put("bondMiddle", percent(middle["spread_without_load"]))
+    burn = rows["count since 1973", "burn"]
+    put("bondBurn", percent(burn["spread_without_load"]))
+    added = [100 * (r["spread"][main] - r["spread_without_load"]) for r in (best, middle, burn)]
+    put("loadLow", num(min(added), 0))
+    put("loadHigh", num(max(added), 0))
+    heavy = rows["empirical", "end_of_data"]["spread_without_load"]
+    error = 100 * (heavy - best["spread_without_load"])
+    put("lawError", num(error, 0))
+    plain = [100 * r["spread_without_load"] for r in (best, middle, burn)]
+    require(max(plain) - min(plain) < min(added), "among laws that fit, the load matters more")
+    require(error > max(added), "the daily law costs more than the load")
+    require(min(best["spread"].values()) == best["spread"][main], "ours is the lowest load")
+    put("bondSameMean", percent(rows["tapered", "poisson_same_mean"]["spread_without_load"]))
+    put("meanCounts", round(c["events_expected_by_year_end"]["tapered"][-1]))
+    put("poissonYear", round(c["poisson_events_per_year"]))
+    put("shockWait", num(c["minutes_from_the_largest_to_the_start"], 0))
+    require(c["events_at_each_level_since_1973"][0] == c["losses_since_1973"] == 6, "all six hit")
     put("bondHeavy", percent(rows["empirical", "end_of_data"]["spread_without_load"]))
     after = rows["tapered", "after_the_largest"]
     put("bondAfter", percent(after["spread_without_load"]))
@@ -401,6 +467,9 @@ def layer(c: dict[str, Any], p: dict[str, Any]) -> None:
     )
 
     gaps = {s["strike"]: s["detectable_gap"] for s in p["strikes"]}
+    blind = [s["strike"] for s in p["strikes"] if s["detectable_gap"] > s["frequency"]]
+    put("blindStrikes", " and ".join(num(x, 1) for x in blind))
+    require(len(blind) == 2, "two strikes where a low price cannot be noticed")
     put("powerDays", p["days"])
     put("gapWorst", num(max(gaps.values()), 2))
     put("gapBest", num(min(gaps.values()), 2))
@@ -421,7 +490,7 @@ def style(axis: Any, title: str) -> None:
     axis.set_title(title, loc="left", color=INK, fontsize=10)
 
 
-def headline(a: dict[str, Any]) -> None:
+def headline(a: dict[str, Any], late: dict[str, Any]) -> None:
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(9, 3.1), layout="constrained", width_ratios=[1, 1.25]
     )
@@ -441,21 +510,30 @@ def headline(a: dict[str, Any]) -> None:
     left.set_xlabel(
         "ETAS minus the baseline; right of zero, ETAS is better", color=MUTED, fontsize=8
     )
-    style(right, "Brier score, ETAS minus Poisson of last 365 days")
-    strikes = [s["strike"] for s in a["strikes"]]
-    for s in a["strikes"]:
-        m = s["brier_etas_minus_B2"]
-        color = BLUE if m["high"] < 0 else MUTED
-        x = s["strike"]
-        right.plot(
-            [x, x], [1000 * m["low"], 1000 * m["high"]], color=color, lw=2.5, solid_capstyle="round"
-        )
-        right.plot(x, 1000 * m["value"], "o", color=color, ms=6)
+    style(right, "Brier score, ETAS minus the baseline, 95% interval")
+    strikes = [x["strike"] for x in a["strikes"]]
+    sets = (
+        ("Poisson, last 365 days", BLUE, -0.035, [x["brier_etas_minus_B2"] for x in a["strikes"]]),
+        ("share of past days", ORANGE, 0.035, late["brier_etas_minus_B3"]),
+    )
+    for label, color, shift, values in sets:
+        for x, m in zip(strikes, values, strict=True):
+            clear = m["high"] < 0
+            right.plot(
+                [x + shift] * 2, [1000 * m["low"], 1000 * m["high"]], color=color, lw=2, zorder=2
+            )
+            right.plot(
+                x + shift, 1000 * m["value"], "o", ms=6, mew=1.5, color=color,
+                mfc=color if clear else "white", zorder=3, label=label if x == strikes[2] else None,
+            )  # fmt: skip
+    right.legend(frameon=False, fontsize=8, loc="lower right")
     right.axhline(0, color=INK, lw=0.9)
     right.set_xticks(strikes)
     right.set_ylabel("thousandths", color=MUTED)
     right.set_xlabel(
-        "strike; below zero, ETAS is better; grey: interval includes zero", color=MUTED, fontsize=8
+        "strike; below zero, ETAS is better; hollow: interval includes zero",
+        color=MUTED,
+        fontsize=8,
     )
     figure.savefig(HERE / "figures" / "headline.png", dpi=170)
     plt.close(figure)
@@ -493,20 +571,20 @@ def readme(tests: int) -> None:
         require("$" not in text and "\\" not in text, f"{name} is plain text")
         return text
 
-    block = f"""**Answer.** A little better than simple baselines, and less so where it matters most. On {m("testDays")} test days ({m("testFirst")} to
+    block = f"""**Answer.** A little better than counting, and not in the tail. On {m("testDays")} test days ({m("testFirst")} to
 {m("testLast")}), an earthquake-cascade model (ETAS) beats the main baseline, a Poisson process with the rate of the last year, by
-{m("gainBTwo")} in log score per day (95% interval {m("gainRangeBTwo")}). The rule was committed before the test years were scored. To be read with it:
+{m("gainBTwo")} in log score per day (95% interval {m("gainRangeBTwo")}). The rule was written before the test years were scored. To be read with it:
 
-- Against the toughest baseline, the plain share of past days, the gain is about half: {m("gainBThree")} ({m("gainRangeBThree")}).
-- **From magnitude 6.4 up there is no clear advantage.** At 5.2 and 5.4 the forecasts are slightly too low, and in 2 of {m("countsAll")} years
-  the number of events is outside its 95% range.
-- Magnitudes are those of the December 2026 download. For {m("verDays")} days the catalogue was rebuilt as it looked at the time: the first public magnitude of
-  {m("changeAllTwo")} of the events was off by 0.2 or more. Forecasts moved by {m("revMean")} on average at the most sensitive strike and by {m("revMax")} at
-  most, but the class of the day's largest event, read five hours after the day, was another one on {m("classDays")} days of {m("verDays")}.
-- The magnitude law that won for the daily ladder is wrong for a catastrophe bond: it expects {m("tailEmpirical")} events of M8.5 or more since 1973, where
-  {m("tailSeen")} were seen. The choice of that law moves the spread of an example bond more than the published price of risk does.
+- Against the toughest of three baselines, the plain share of past days, the gain is about half: {m("gainBThree")} ({m("gainRangeBThree")}).
+- **From magnitude 6.4 up there is no clear advantage**, and over the share of past days it is clear at 5.6 and 5.8 only. At 5.2 and
+  5.4 the forecasts are slightly too low.
+- The scores use magnitudes as downloaded in December 2026. For {m("verDays")} days the catalogue was rebuilt as it looked at the time. Of the events
+  that were at 5.0 or more, {m("changeAllTwo")} had moved by 0.2 or more since their first value. Forecasts moved by {m("revMean")} on average at the most
+  sensitive strike and by {m("revMax")} at most, but the class of the day's largest event, read five hours after the day, was another one on {m("classDays")} days.
+- The magnitude law that won for the daily ladder must not be carried over to a catastrophe bond: it expects {m("tailEmpirical")} events of M8.5 or more
+  since 1973, where {m("tailSeen")} were seen. In the example bond that error is larger than the whole published risk load.
 
-{tests} tests; every one of the {len(load("mutations"))} errors planted in the code is noticed."""
+{tests} tests. All {len(load("mutations"))} errors planted in the code are noticed; that list grew together with the tests."""
     path = ROOT / "README.md"
     start, end = "<!-- results: written by paper/make.py -->\n", "\n<!-- end of results -->"
     text = path.read_text()
@@ -519,16 +597,10 @@ def main() -> None:
     data(load("catalog"))
     model(load("fit"), load("recovery"))
     method(load("forecast_check"))
-    test_years(a, load("bootstrap_coverage"), load("choice_years"))
+    late = load("after_review")
+    test_years(a, load("bootstrap_coverage"), load("choice_years"), late)
     revisions(load("revisions"))
     layer(c, load("power"))
-    # The loaded and unloaded spread of one law, against the unloaded spreads of two laws.
-    rows = {r["law"]: r for r in c["bond"] if r["start"] == "end_of_data"}
-    low = rows["tapered"]["spread_without_load"]
-    require(
-        rows["empirical"]["spread_without_load"] > rows["tapered"]["spread"][c["main_load"]] > low,
-        "law moves more than load",
-    )
     planted = load("mutations")
     require(all(x["noticed"] for x in planted), "every planted error is noticed")
     eras = load("catalog")["eras"]
@@ -545,7 +617,7 @@ def main() -> None:
     put("planted", len(planted))
     tests = load("tests")["tests"]
     put("tests", tests)
-    headline(a)
+    headline(a, late)
     tail(c)
     lines = [rf"\newcommand{{\{k}}}{{{v}}}" for k, v in macros.items()]
     (HERE / "results.tex").write_text("% written by paper/make.py\n" + "\n".join(lines) + "\n")

@@ -174,3 +174,8 @@ One primary number per part. All others are secondary and reported in full, what
   39% a year for M8.5 or more, while the catalogue has six such events in 54 years. A check of each law's tail against the counts since
   1973 was added, and the digital layers are given for all three laws. The terms of the bond, the laws and the loads
   stay as they were fixed. The daily ladder ends in one class "7.0 or more", so Part A does not depend on the tail above it.
+- 2026-12-18, **after** a review of the finished draft: checks added with all results known (`bench/after_review.py`). Brier scores by strike and the gain
+  by recent shocks against B3 as well, because B3 is the stronger opponent; the five start years of the fit scored on the test years, which "Model" above
+  promised and Part A had left out; other windows for counting past days; the coverage of the yearly count ranges in simulated years. For the bond: a row from the bare
+  counts since 1973, and a Poisson process with the model's own mean count. The range called "exact" above adds one-day-ahead distributions as if independent. No choice and no
+  number of Part A changed.

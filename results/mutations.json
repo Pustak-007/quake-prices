@@ -205,6 +205,41 @@
   "noticed": true
  },
  {
+  "file": "score.py",
+  "error": "interval narrower than it says",
+  "noticed": true
+ },
+ {
+  "file": "score.py",
+  "error": "upper limit too low",
+  "noticed": true
+ },
+ {
+  "file": "daily.py",
+  "error": "recent rate over two years",
+  "noticed": true
+ },
+ {
+  "file": "daily.py",
+  "error": "another start year for the magnitude law",
+  "noticed": true
+ },
+ {
+  "file": "magnitudes.py",
+  "error": "empirical law joined elsewhere",
+  "noticed": true
+ },
+ {
+  "file": "residuals.py",
+  "error": "correlation of the next but one",
+  "noticed": true
+ },
+ {
+  "file": "versions.py",
+  "error": "a twin needs only the time or the place",
+  "noticed": true
+ },
+ {
   "file": "versions.py",
   "error": "versions from the future used",
   "noticed": true

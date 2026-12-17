@@ -33,12 +33,12 @@ Contracts on the largest earthquake of a day, and catastrophe bonds with a magni
 variable: the largest magnitude in a window. This paper asks how well that variable can be forecast, worldwide and one day ahead, and what the
 answer means for a price. A temporal ETAS model is fitted to the USGS catalogue, and its forecast is
 computed from an integral equation instead of by simulation. Under a rule committed before scoring, on \testDays{} days from \testFirst{} to \testLast{}, it
-beats a Poisson process with the rate of the last year by \gainBTwo{} in log score per day (95\% interval \gainRangeBTwo). Against the toughest baseline, the plain share of
-past days, the gain is about half of that (\gainBThree, \gainRangeBThree). From magnitude 6.4 up there is no clear advantage, at 5.2 and 5.4 the forecasts are slightly too
-low, and the yearly number of events is outside its 95\% range in 2 of \countsAll{} years. The scores use magnitudes as downloaded in December 2026. For \verDays{} days we rebuild the catalogue as it stood at the time:
+beats a Poisson process with the rate of the last year by \gainBTwo{} in log score per day (95\% interval \gainRangeBTwo). Against the toughest of the three baselines, the plain share of
+past days, the gain is about half of that (\gainBThree, \gainRangeBThree). From magnitude 6.4 up there is no clear advantage over either, and at 5.2 and 5.4 the forecasts are slightly too
+low. The scores use magnitudes as downloaded in December 2026. For \verDays{} days we rebuild the catalogue as it stood at the time:
 forecasts change little, but the class of the day's largest event differs on \classDays{} days when read five hours after the day ends. Finally, an invented three-year bond on M8.5 to M9.0 is priced with a
-published risk transform. There the choice of the magnitude law matters more than the price of risk, and the law that
-is best for the daily ladder is clearly wrong.
+published risk transform. The magnitude law that is best for the daily ladder fails there: it expects \tailEmpirical{} events of M8.5 or more since 1973, where \tailSeen{} were seen, and
+using it would move the spread by more than the whole risk load does.
 \end{abstract}
 
 \section{The question}
@@ -57,8 +57,8 @@ statistical model of that dependence is ETAS, the epidemic-type aftershock seque
   \item What changes between the daily ladder and a layer far out in the tail (Section~\ref{sec:layer})?
 \end{enumerate}
 
-The contribution is mostly careful measurement, with one piece of method: the forecast of the maximum, and the exact distribution of the number of events, come from
-one integral equation that is solved once per set of parameters, so that a forecast is then a single dot product. No market price
+The contribution is mostly careful measurement. On the side of method, the known equation for the largest event of a cluster is solved in a way that
+makes a forecast a single dot product, once per set of parameters and whatever the history. No market price
 appears in this paper. Section~\ref{sec:power} says what a comparison with prices could and could not show.
 
 \paragraph{Related work.}
@@ -66,14 +66,15 @@ ETAS models have been tested as forecasters in California~\cite{helmstetter2006}
 events from 1981 to 2019 in space, and find that using events down to M4 improves them. The study here is simpler, without space and from M5.0 up, and asks a narrower question: one number per
 day. Werner and Sornette~\cite{werner2008} show that errors in magnitudes make the forecasts of clustering models noisy; Section~\ref{sec:versions}
 measures how much of this is seen in practice for one target. Omi et al.~\cite{omi2013} forecast aftershocks from the incomplete records of the first hours. The generating functions of cascades used in Section~\ref{sec:forecast} go
-back to Hawkes and Oakes~\cite{hawkes1974} and were studied for earthquakes by Saichev et al.~\cite{saichev2005}.
+back to Hawkes and Oakes~\cite{hawkes1974} and were studied for earthquakes by Saichev et al.~\cite{saichev2005}. The law of the largest event of a cluster has been derived from them
+before, by Saichev and Sornette~\cite{saichevlargest2005} and by Zhuang and Ogata~\cite{zhuang2006}. Shcherbakov et al.~\cite{shcherbakov2019} forecast the largest expected earthquake of a sequence from its early part.
 
 \section{Data}
 \label{sec:data}
 
 The source is the ANSS Comprehensive Catalog (ComCat) of the U.S. Geological Survey~\cite{comcat}, in the public domain: \rowsAll{} events of M4.5 and above from 1973 to
 16 December 2026, stored as sent, with checksums. The number of rows of every quarter equals the number that the service reports
-separately. We leave out \notQuakes{} entries that are not earthquakes (explosions, for example). All work on the model used the years up to 2015 only.
+separately. We leave out \notQuakes{} entries that are not earthquakes (explosions, for example). The model and its variants were chosen on the years up to 2015 only.
 
 \begin{table}[t]
 \centering\small
@@ -137,7 +138,8 @@ that.}
 \end{table}
 
 \paragraph{Choice of the variant.} Five start years for the fit and \lawVariants{} magnitude laws (three forms, five start years) were fitted to data up to 2010 and scored once on 2011 to 2015. The best were a fit from \fitStart{} and the empirical law
-from \lawStart. The start years differ by at most \choiceSpread{} per event, so this choice matters little.
+from \lawStart. The start years differ by at most \choiceSpread{} per event in the likelihood of the times. Whether that matters for the daily scores was checked after the test: with a single fit to 2015, the five start years
+gain between \startLow{} and \startHigh{} over B2 (defined below), and the chosen one is the lowest of the five.
 
 \paragraph{Fit and misfit.} Table~\ref{tab:fit} gives the parameters and Figure~\ref{fig:residuals} the residuals. Under the true model, the expected number of events between neighbouring events is exponential with mean one and independent~\cite{papangelou1972,ogata1988}. The distribution agrees
 (Kolmogorov--Smirnov $p=\ksP$, without a correction for the fitted parameters), but neighbours are correlated by \lagCorrelation, which is far more than chance, and the long-run count leaves its band. With $\mu$ at
@@ -171,10 +173,10 @@ The right side needs $F$ only at arguments up to $s$, so the equation is solved 
 \end{equation}
 With the kernel as a sum of exponentials, the past enters \eqref{eq:forecast} through one number per decay rate, and the factors of these numbers do not depend on the
 past. They are solved once per set of parameters (\solveMs{} ms for ten strikes). All \allDays{} forecasts of the years used for checks then take \allDaysMs{} ms together, while simulating a single day once takes
-\dayMs{} ms. There is no Monte Carlo error, which would be largest for the rarest strikes.
+\dayMs{} ms. There is no Monte Carlo error, which in relative terms would be largest for the rarest strikes.
 
 Replacing $P(m)$ by $z P(m)$ for all $m$ turns $1-F$ into the generating function of the size of a family. Evaluated on the unit circle and inverted by a Fourier transform, it gives the whole distribution
-of the number of events. Section~\ref{sec:test} uses it to test counts, in place of a Poisson law that would be too narrow.
+of the number of events in a window. Section~\ref{sec:test} uses it to test counts, in place of a Poisson law that would be too narrow.
 
 \paragraph{Check.} In \checkCases{} situations (after the largest shock of the training years, after the quietest month, and on 1 January 2016) the forecasts were compared with \checkDays{} simulated days. The largest of
 \checkCompared{} differences is \checkWorst{} standard errors. Halving the grid step changes the chances by less than \gridError{} at the \gridPoints{} steps used.
@@ -182,7 +184,7 @@ of the number of events. Section~\ref{sec:test} uses it to test counts, in place
 \section{The test years}
 \label{sec:test}
 
-\paragraph{Rule.} The evaluation was written down and committed to the repository before any score of the test years was computed (\texttt{docs/evaluation-rule.md}; later additions are dated and listed there). At 00:00 UTC
+\paragraph{Rule.} The evaluation was written down and committed to the repository before any score of the test years was computed (\texttt{docs/evaluation-rule.md}; later additions are dated and listed there). The repository was private at that time, so the order rests on its history and not on an outside witness. At 00:00 UTC
 of each day the forecast gives chances for eleven classes of the day's largest magnitude: below 5.2, nine steps of 0.2, and 7.0 or more. Models are refitted every 1 January on events before that day. The
 primary number is the mean difference in the log score, the logarithm of the chance given to the class that occurred, between ETAS and baseline B2. Its interval comes from a stationary bootstrap of
 days~\cite{politis1994} with a mean block of 30 days and 10{,}000 draws. On simulated dependent series of the same length such intervals contain the truth in \bootLow{} to \bootHigh{} of the cases.
@@ -206,34 +208,37 @@ in each class over the ten years before the year of the forecast. B1 and B2 use 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/headline.png}
-\caption{Left: the gain of ETAS over the three baselines. Right: the difference in Brier score against B2 at each strike. From 6.4 up the interval includes zero.}
+\caption{Left: the gain of ETAS over the three baselines. Right: the difference in Brier score against B2 and B3 at each strike. Hollow: the interval includes zero.}
 \label{fig:headline}
 \end{figure}
 
 \paragraph{Result.} ETAS beats B2 by \gainBTwo{} per day, with an interval that excludes zero (Table~\ref{tab:gain}, Figure~\ref{fig:headline}). In words: it gives the class that occurs a chance that is on average \gainPercent{} higher, as a
 geometric mean. This is a small gain, and four things belong with it.
 \begin{enumerate}
-\item \textbf{The main opponent was not the toughest.} B3, which only counts past days, scores better than both Poisson baselines, and the gain over it is about half. A Poisson process spreads events evenly over days. Real
+\item \textbf{The main opponent was not the toughest of the three.} B3, which only counts past days, scores better than both Poisson baselines, and the gain over it is about half. A Poisson process spreads events evenly over days. Real
 events share days, so fewer days have one, and part of the gain over B2 is only this. B3 gets it without any model. ETAS is ahead of B2 in \yearsBTwo{} of \yearsAll{} years and of
-B3 in \yearsBThree.
-\item \textbf{The gain is not in the tail.} By strike (Table~\ref{tab:strikes}), the Brier score improves clearly up to 6.2. From 6.4 up the differences are small and their intervals include zero. At 7.0, \daysSeven{} days out of \testDays{}
+B3 in \yearsBThree. Other windows for counting days, tried after the test, leave a gain of \rollLow{} (\rollLowRange) to \rollHigh{} for the last 1{,}825 and 730 days.
+\item \textbf{The gain is not in the tail.} By strike (Table~\ref{tab:strikes}), the Brier score improves clearly over B2 up to 6.2, but over B3 only at 5.6 and 5.8. From 6.4 up the differences are small and all intervals include zero. The rule asked for the comparison with B2; the one with B3
+was added afterwards, because B3 turned out to be the stronger. At 7.0, \daysSeven{} days out of \testDays{}
 reach the strike, so this shows no advantage and does not prove that there is none.
 \item \textbf{The low strikes are slightly too low.} Days reach 5.2 by \lowA{} and 5.4 by \lowB{} percentage points more often than forecast, and these two intervals exclude zero.
-\item \textbf{The number of events drifts.} In 2 of \countsAll{} years the count is outside the 95\% range of its forecast distribution (Figure~\ref{fig:test}): \countA{} events in 2020, just below \countRangeA, and
-\countB{} in 2021, above \countRangeB.
+\item \textbf{The number of events fits, with a weak sign of drift.} In 2 of \countsAll{} years the count is outside the 95\% range of the summed daily forecasts (Figure~\ref{fig:test}): \countA{} events in 2020, just below \countRangeA, and
+\countB{} in 2021, above \countRangeB. Two or more such years happen by chance in about \twoByChance{} of cases. The range adds one-day-ahead distributions, each given the events so far, as if they were independent; in \simYears{} simulated years it covers \simCover. It is no forecast for a year: from the first
+day of 2016 the range would be \yearAhead.
 \end{enumerate}
-Two more observations. A model fitted once, to 2015, is as good as one refitted every year. And clusters are not only about the days after great earthquakes: the \shockDays{} days that follow an event of M7.8 or more within a week
-have the largest gain per day over B2 (\shockGain), but \quietShare{} of the total comes from days without any M7 in the week before.
+Two more observations. A model fitted once, to 2015, is as good as one refitted every year. And the gain sits where clusters are: the \shockDays{} days that follow an event of M7.8 or more within a week are \shockShareDays{} of all days
+and bring \shockShareGain{} of the gain over B3 (\shockGainBThree{} per day). The \quietShareDays{} of days without any M7 in the week before bring \quietShareGain{} (\quietGainBThree{} per day).
 
 \begin{table}[t]
 \centering\small
-\caption{By strike: days on which it was reached, the observed share, the mean forecasts, and the difference in Brier score between ETAS and B2 in thousandths (negative: ETAS is better).}
+\caption{By strike: days on which it was reached, the observed share, the mean forecasts, and the difference in Brier score between ETAS and two baselines, in thousandths with 95\% intervals (negative: ETAS is better).}
 \label{tab:strikes}
-\begin{tabular}{crrrrrrr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{crrrrrrrrr}
 \toprule
-& & & \multicolumn{3}{c}{mean forecast} & \multicolumn{2}{c}{Brier score, ETAS $-$ B2} \\
-\cmidrule(lr){4-6}\cmidrule(lr){7-8}
-strike & days & share & ETAS & B2 & B3 & $\times 10^{3}$ & 95\% interval \\
+& & & \multicolumn{3}{c}{mean forecast} & \multicolumn{2}{c}{Brier, ETAS $-$ B2} & \multicolumn{2}{c}{Brier, ETAS $-$ B3} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+strike & days & share & ETAS & B2 & B3 & $10^{-3}$ & interval & $10^{-3}$ & interval \\
 \midrule
 \rows{strikes}
 \bottomrule
@@ -253,7 +258,7 @@ range of the forecast distribution of the count.}
 
 The test used the catalogue as downloaded in December 2026. On the day itself, some events are not yet listed and some magnitudes are still early. The catalogue keeps the earlier
 versions of each event with the time at which it received them. We fetched them for all \verEvents{} events of M4.5 and above from 25 August to 16 December 2026 (\verVersions{} versions) and rebuilt what was public at any moment: the last version
-of each contributing network, and among networks the one with the highest weight. Applied to all versions, this rule gives the catalogue's present magnitude for every event. The measurements of this section, too, were
+of each contributing network, and among networks the one with the highest weight. Applied to all versions, this rule gives the catalogue's present magnitude for every event. It assumes that the stored weights are those of the time. The measurements of this section, too, were
 fixed before they were made, apart from two additions marked in the rule.
 
 \paragraph{Delay.} Events of M5.5 and above appear after a median of \delayLarge{} minutes, 90\% of them within \delayLargeNinety{} minutes, but the slowest took \delayLargeWorst{} days. Smaller ones appear after \delaySmall{} minutes in the median, and a tenth
@@ -303,12 +308,12 @@ the laws and the risk parameters were fixed before any value was computed.
 
 \paragraph{Risk load.} Investors ask for more than the expected loss. Wang~\cite{wang2000} turns a chance $q$ into $\Phi(\Phi^{-1}(q) + \theta)$, with $\theta$ the price of risk, and later replaces the outer normal law by a Student law~\cite{wang2004}. We
 do not estimate $\theta$. Galeotti et al.~\cite{galeotti2011} fit both forms to the spreads of catastrophe bonds issued from 1999 on. We take their Student version for the stable market, $\theta=\wangPrice$ with \wangFreedom{} degrees of freedom, and
-show the range over their four fits. The transform is applied to the chance of each year, since market spreads are yearly; their paper does not spell out the period of its probabilities. Lane~\cite{lane2000} describes another form of load, which we do not use. The spread is set so that, after the load, spread payments on the remaining
+show the range over their four fits, of which ours is the lowest. The transform is applied to the chance of each year, since market spreads are yearly; their paper does not spell out the period of its probabilities. They also find that bonds with a parametric trigger, like this one, paid about one percentage point less than others; the pooled load ignores that. Lane~\cite{lane2000} describes another form of load, which we do not use. The spread is set so that, after the load, spread payments on the remaining
 principal equal the loss of principal. The collateral earns the riskless rate for the investor, and the two sides are added without discounting.
 
 \begin{table}[t]
 \centering\small
-\caption{The example bond from 17 December 2026, for three magnitude laws. Chance of any loss and expected loss are over three years; spreads are per year. The range is over the four published fits of the risk load; the last column is the loaded
+\caption{The example bond from 17 December 2026, for three magnitude laws, and without any model from the number of events at each level since 1973. Chance of any loss and expected loss are over three years; spreads are per year. The range is over the four published fits of the risk load; the last column is the loaded
 spread over the unloaded one.}
 \label{tab:bond}
 \begin{tabular}{lrrrrrr}
@@ -320,12 +325,13 @@ law & any loss & exp.\ loss & spread, no load & loaded & range & multiple \\
 \end{tabular}
 \end{table}
 
-\paragraph{The law of the tail matters most.} The three rows of Table~\ref{tab:bond} share one model of the timing and differ only in the magnitude law. The unloaded spread is \bondPlain{} with the tapered law and \bondHeavy{} with the empirical law. The load lifts the former to \bondLoaded, so the choice of the law moves the spread
-by more than the price of risk does. The empirical law won the choice of Section~\ref{sec:model}, where nothing depends on the split above 7.0. It puts the chance of an M8.5 or larger at \yearEmpirical{} for a single year, against
-\yearTapered{} for the tapered law.
+\paragraph{The daily law fails in the tail.} The empirical law won the choice of Section~\ref{sec:model}, where nothing depends on the split above 7.0. Here it gives an unloaded spread of \bondHeavy, against \bondPlain{} with the tapered law
+(Table~\ref{tab:bond}), and puts the chance of an M8.5 or larger at \yearEmpirical{} for a single year, against \yearTapered. That looked wrong, so a check was added after the first result: the tails against the counts since 1973 (Figure~\ref{fig:tail}).
+Given the number of events from 6.5 up, the empirical law expects \tailEmpirical{} events of M8.5 and above in \tailYears{} years, the plain law \tailPlain{} and the tapered law
+\tailTapered. The catalogue has \tailSeen, with a 95\% interval of \tailRange{} for a Poisson count. The empirical law agrees at 7.0 and 7.5 and is far too heavy from 8.0 on; the other two are too light at 7.0 and 7.5 and agree from 8.0 on.
 
-We then checked the tails against the counts since 1973 (Figure~\ref{fig:tail}). This check was added after the first result looked wrong. Given the number of events from 6.5 up, the empirical law expects \tailEmpirical{} events of M8.5 and above in \tailYears{} years, the plain law \tailPlain{} and the tapered law
-\tailTapered. The catalogue has \tailSeen, with a 95\% interval of \tailRange{} for a Poisson count. No law is right everywhere: the empirical law agrees at 7.0 and 7.5 and is far too heavy from 8.0 on, while the other two are too light at 7.0 and 7.5 and agree from 8.0 on. A forecaster chosen by its score on daily classes up to ``7.0 or more'' carries no evidence about a layer at
+So the empirical law must not be used for this bond. The two laws that fit the tail give \bondPlain{} and \bondMiddle, and the bare count since 1973, in which all \tailSeen{} events would have hit the bond, gives \bondBurn. Among these the risk load, which adds \loadLow{} to \loadHigh{} percentage points, matters
+more than the law. But whoever carries the law of the daily ladder over to the bond makes an error of about \lawError{} points, larger than the whole load. A forecaster chosen by its score on daily classes up to ``7.0 or more'' carries no evidence about a layer at
 8.5, however many days were scored.
 
 \begin{figure}[t]
@@ -335,17 +341,18 @@ We then checked the tails against the counts since 1973 (Figure~\ref{fig:tail}).
 \label{fig:tail}
 \end{figure}
 
-\paragraph{Timing matters little here.} Starting on the day after the largest event of the test years (M\largestTest) gives \bondAfter{} without load and the tapered law, against \bondPlain{} in December 2026 and \bondPoisson{} for a Poisson process. Over three years and at these levels, clustering
-moves the spread by well under one percentage point. The model is at its weakest over such a long window, because its long-run count is rejected (Section~\ref{sec:model}).
+\paragraph{Clustering matters little here.} With the tapered law the model expects \meanCounts{} events of M5.0 or more over the three years. A Poisson process with the same mean numbers gives a spread of \bondSameMean{} instead of \bondPlain, so clustering by itself moves it very little. Starting \shockWait{} minutes
+after the largest event of the test years (M\largestTest, at the next midnight) gives \bondAfter. What does matter is the mean rate: at the rate since \fitStart{} (\poissonYear{} a year) the spread is \bondPoisson. With no background left in the fit, the model's rate over years is the least reliable thing about it
+(Section~\ref{sec:model}).
 
 \paragraph{A limit of the load.} The Student version can lower a chance that is already close to one: for a strike of 7.5 over a year, the empirical law gives \sureChance{} before and \sureLoaded{} after the load. It was fitted to rare events, and should not be used for the low strikes of a daily ladder.
 
 \section{What a comparison with prices could show}
 \label{sec:power}
 
-The natural next step is to compare such forecasts with traded prices. The rule describes that comparison, but it has not been run, because the terms of use of the price data are not settled. Its power
+The natural next step is to compare such forecasts with traded prices. The rule describes that comparison and lists what had been seen of the data. It has not been run: the terms of the data source, read after the download, do not allow this use without permission. Its power
 can be computed from the catalogue alone. Take \powerDays{} days, about as many as a recently listed daily ladder offers, and ask how far the mean price of a strike must be from the true frequency to be noticed with 80\% power at the 5\% level. With the dependence between days as in 2005 to 2015, the answer
-runs from \$\gapBest{} per \$1 contract at strike \gapBestStrike{} to \$\gapWorst{} at \gapWorstStrike. For the whole ladder, odds that are too high are noticed only from a factor of about \oddsHigh, and odds that are too low from a factor of about \oddsLow. In samples of that length, bootstrap intervals for a mean also cover
+runs from \$\gapBest{} per \$1 contract at strike \gapBestStrike{} to \$\gapWorst{} at \gapWorstStrike. For the whole ladder, odds that are too high are noticed only from a factor of about \oddsHigh, and odds that are too low from a factor of about \oddsLow. At \blindStrikes{} the gap is larger than the frequency itself, so there a price that is too low could not be noticed at all. In samples of that length, bootstrap intervals for a mean also cover
 less than they say, \bootShortLow{} to \bootShortHigh{} instead of 95\%. A finding of ``no difference'' over a few months would not mean that prices are fair, and a premium
 for tail risk could not be told apart from an error of the model. The model's whole advantage over counting days is a log score of \gainBThree{} per day. Scaled from the test years by the square root of their length, the interval around it in \powerDays{} days would be about $\pm$\halfShort.
 
@@ -356,14 +363,15 @@ for tail risk could not be told apart from an error of the model. The model's wh
 \item \textbf{Looking back.} The test years lie in the past. The rule was fixed before scoring, but the choice of an ETAS model rests on literature that has seen part of these years. A truly prospective test has to wait.
 \item \textbf{Later magnitudes.} Part of the test years' data was revised after the fact. Section~\ref{sec:versions} measures this for \verDays{} days only, with a model fitted to revised magnitudes.
 \item \textbf{The tail rests on few events.} Only \tailSeen{} events of M8.5 and above decide between the laws, and the count treats them as independent.
+\item \textbf{Checks after the fact.} The comparison by strike with B3, the other start years, the other windows for counting days and the check of the tail were made after the results were known. They are labelled as such and changed no choice.
 \item \textbf{No market.} The layer is an example. Its risk load was fitted by others to bonds of 1999 to 2009, and says nothing about today's prices.
 \end{itemize}
 
 \section{Reproduction}
 
 Code, stored results and this text are in one repository: \url{https://github.com/Pustak-007/quake-prices}. \texttt{quakeprices fetch-comcat} and \texttt{fetch-versions} download the data, and \texttt{bench/reproduce.py} runs every experiment. Because the catalogue keeps changing, a new download gives slightly different
-numbers. Every number here is written by \texttt{paper/make.py} from the stored results, and the script stops if a sentence no longer agrees with them. The \tests{} tests compare the fast code with slow references, closed forms and simulation; all \planted{} errors planted in the code on purpose
-are noticed by them.
+numbers. Macros written by \texttt{paper/make.py} from the stored results carry the numbers, and the script stops if a sentence it knows of no longer agrees; settings of the design and a few facts in words are typed. The \tests{} tests compare the fast code with slow references, closed forms and
+simulation. To test the tests, \planted{} errors were planted in the code, and all are noticed. That list grew together with the tests: errors that got through, six of them found by a reviewer, led to new tests. The scripts in \texttt{bench/} are tested only in part.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

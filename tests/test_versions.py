@@ -7,7 +7,9 @@ from typing import Any
 import httpx
 import numpy as np
 import pytest
+from revisions import code_age
 
+from quakeprices.catalog import Catalog
 from quakeprices.fetch import comcat
 from quakeprices.fetch.archive import Archive
 from quakeprices.versions import (
@@ -15,6 +17,7 @@ from quakeprices.versions import (
     Deleted,
     Event,
     first_public,
+    has_twin,
     known,
     load_deleted,
     load_events,
@@ -120,3 +123,40 @@ def test_files_are_read_and_deleted_events_are_asked_for(tmp_path: Path) -> None
     assert asked[1]["includedeleted"] == "only"
     assert [e.id for e in load_events(tmp_path)] == ["e1"]
     assert load_deleted(tmp_path) == [Deleted("x1", 20_000.0, 5.3, 1.0, 2.0, 20_000.25)]
+
+
+def test_twins_are_near_in_time_and_in_space() -> None:
+    n = 2
+    stays = Catalog(
+        time=np.array([100.0, 200.0]), mag=np.full(n, 5.0), lat=np.array([0.0, 50.0]),
+        lon=np.array([179.9, 10.0]), updated=np.zeros(n), mag_type=np.full(n, "mb"),
+        reviewed=np.full(n, True), id=np.array(["a", "b"]),
+    )  # fmt: skip
+    second = 1 / 86400
+
+    def gone(time: float, lat: float, lon: float) -> Deleted:
+        return Deleted("x", time, 5.0, lat, lon, 300.0)
+
+    assert has_twin(gone(100 + 99 * second, 0, -179.9), stays)  # 22 km away, across the date line
+    assert not has_twin(gone(100 + 101 * second, 0, 179.9), stays)
+    assert not has_twin(gone(100, 0, 170), stays)  # 1,100 km
+    assert not has_twin(gone(200, 0, 179.9), stays)  # the place of one and the time of the other
+
+
+def test_codes_tell_late_events_from_lost_versions() -> None:
+    """Ten prompt events, one a day, with codes in order, and one event of day 0 shown on day 8."""
+
+    def code(number: int) -> str:
+        digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+        return "us6000" + digits[number // 36] + digits[number % 36]
+
+    prompt = [Event(code(40 + 2 * i), ()) for i in range(10)]
+    time = np.arange(11, dtype=float)
+    time[10] = 0.0
+    wait = np.array([20.0] * 10 + [8 * 1440.0])
+    created_late = [*prompt, Event(code(40 + 2 * 7 - 1), ())]  # its code belongs to day 7
+    found = code_age(created_late, time, wait)
+    assert found["code_issued_days_after_origin_median"] == 7
+    assert found["share_of_codes_issued_over_a_day_after"] == 1
+    lost = [*prompt, Event(code(39), ())]  # its code belongs to day 0
+    assert code_age(lost, time, wait)["share_of_codes_issued_over_a_day_after"] == 0

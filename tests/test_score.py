@@ -31,6 +31,18 @@ def test_log_score_picks_the_class_that_happened() -> None:
     assert log_score(chances, np.array([0, 1]))[1] == -np.inf
 
 
+def test_interval_of_independent_values_is_the_normal_one() -> None:
+    """With blocks of one value the bootstrap is the ordinary one, whose limits are known."""
+    values = np.random.default_rng(2).normal(3.0, 2.0, 4000)
+    found = mean_interval(values, block=1.0, draws=20_000)
+    error = values.std() / np.sqrt(len(values))
+    assert found.value == values.mean()
+    assert found.low == pytest.approx(values.mean() - 1.95996 * error, abs=0.05 * error)
+    assert found.high == pytest.approx(values.mean() + 1.95996 * error, abs=0.05 * error)
+    half = mean_interval(values, block=1.0, draws=20_000, level=0.5)
+    assert half.high - half.low == pytest.approx(2 * 0.67449 * error, abs=0.05 * error)
+
+
 def test_truth_scores_best_on_average() -> None:
     truth, other = np.array([0.2, 0.5, 0.3]), np.array([0.3, 0.4, 0.3])
     assert truth @ np.log(truth) > truth @ np.log(other)

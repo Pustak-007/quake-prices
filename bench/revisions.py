@@ -24,10 +24,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from quakeprices import periods
-from quakeprices.catalog import DAY, day, distance_km, load, tenths
+from quakeprices.catalog import DAY, day, load, tenths
 from quakeprices.daily import LOW, STRIKES, etas, fit_before
 from quakeprices.score import classes, daily_largest, log_score, mean_interval, outcome
-from quakeprices.versions import Event, first_public, known, load_deleted, load_events, public
+from quakeprices.versions import (
+    Event,
+    first_public,
+    has_twin,
+    known,
+    load_deleted,
+    load_events,
+    public,
+)
 
 FIRST_VERSIONS = day("2026-08-25")
 SETTLED = day("2026-10-01")  # events before this had at least eleven weeks to be revised
@@ -75,15 +83,7 @@ def main(usgs: Path, folder: Path, out: Path, figure: Path) -> None:
     agree = int(np.sum(rebuilt == recent.mag[order]))
 
     removed = load_deleted(folder)
-    twin = [
-        bool(
-            np.any(
-                (np.abs(recent.time - d.time) * 86400 < 100)
-                & (distance_km(recent.lat, recent.lon, d.lat, d.lon) < 1000)
-            )
-        )
-        for d in removed
-    ]
+    twin = [has_twin(d, recent) for d in removed]
     phantom = [d for d, t in zip(removed, twin, strict=True) if not t]
 
     final, time = tenths(recent.mag[order]), recent.time[order]

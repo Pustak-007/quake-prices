@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from cat_bond import mean_counts, tail_check
 from scipy.stats import norm
 
 from quakeprices.etas import Params, decay_rates
@@ -71,3 +72,25 @@ def test_par_spread_balances_the_two_legs() -> None:
     assert par_spread(chance) * (1 + 0.97 + 0.94) == pytest.approx(0.09)
     digital = np.array([[0.02], [1 - 0.98**2], [1 - 0.98**3]])
     assert par_spread(digital) == pytest.approx(0.02)  # a constant yearly chance is the spread
+
+
+def test_mean_count_of_a_process_without_aftershocks_and_of_a_simulated_one() -> None:
+    still = Params(mu=4.0, k=1e-12, alpha=1.0, c=0.02, p=1.1)
+    nothing = np.zeros(len(decay_rates()))
+    years = np.array([1, 2, 3])
+    assert mean_counts(still, LAW, nothing) == pytest.approx(4.0 * YEAR * years, rel=1e-3)
+    q = Params(mu=0.05, k=0.02, alpha=1.5, c=0.02, p=1.2)
+    rng = np.random.default_rng(4)
+    counts = [len(simulate(q, LAW, 0.0, 3 * YEAR, rng)[0]) for _ in range(4000)]
+    error = np.std(counts) / np.sqrt(len(counts))
+    assert abs(np.mean(counts) - mean_counts(q, LAW, nothing)[2]) < 4 * error
+
+
+def test_tail_check_scales_from_the_join_and_gives_the_exact_interval() -> None:
+    tenth = np.repeat([64, 65, 71, 86], [50, 899, 100, 1])
+    rows = {r["level"]: r for r in tail_check(tenth, {"plain": LAW})}
+    assert rows[7.0]["expected"]["plain"] == pytest.approx(1000 * 10**-0.5)
+    assert [rows[x]["seen"] for x in (7.0, 8.5, 9.0)] == [101, 1, 0]
+    # Published limits for a count of one and of none (Garwood 1936).
+    assert (rows[8.5]["low"], rows[8.5]["high"]) == pytest.approx((0.0253, 5.5716), abs=1e-4)
+    assert rows[9.0]["high"] == pytest.approx(3.6889, abs=1e-4)

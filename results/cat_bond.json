@@ -27,6 +27,7 @@
   "after_the_largest": "2025-07-30"
  },
  "largest_of_test_years": 8.8,
+ "minutes_from_the_largest_to_the_start": 35.1252833311446,
  "bond": [
   {
    "law": "empirical",
@@ -86,6 +87,26 @@
     "student_table_2": 1.7632326979930502,
     "normal_table_1": 2.0407736959493765,
     "normal_table_2": 1.9978394199489764
+   }
+  },
+  {
+   "law": "empirical",
+   "start": "poisson_same_mean",
+   "chance_of_any_loss": 0.7424940508997412,
+   "chance_of_total_loss": 0.42460862252947007,
+   "expected_loss": 0.5815020566091571,
+   "spread_without_load": 0.25204021134635407,
+   "spread": {
+    "student_table_1": 0.4184611005395961,
+    "student_table_2": 0.42822326210041717,
+    "normal_table_1": 0.49216908450668156,
+    "normal_table_2": 0.48251525517406674
+   },
+   "multiple": {
+    "student_table_1": 1.6602949914390692,
+    "student_table_2": 1.6990275472827312,
+    "normal_table_1": 1.9527403261471719,
+    "normal_table_2": 1.9144375915119096
    }
   },
   {
@@ -149,6 +170,26 @@
    }
   },
   {
+   "law": "plain",
+   "start": "poisson_same_mean",
+   "chance_of_any_loss": 0.3225309240666391,
+   "chance_of_total_loss": 0.1272351912046651,
+   "expected_loss": 0.21526847631654294,
+   "spread_without_load": 0.07778490457510966,
+   "spread": {
+    "student_table_1": 0.1845888986680952,
+    "student_table_2": 0.189210307858323,
+    "normal_table_1": 0.2225990518973219,
+    "normal_table_2": 0.21539078631049735
+   },
+   "multiple": {
+    "student_table_1": 2.373068395164705,
+    "student_table_2": 2.4324810693265064,
+    "normal_table_1": 2.861725589473195,
+    "normal_table_2": 2.7690563803740926
+   }
+  },
+  {
    "law": "tapered",
    "start": "end_of_data",
    "chance_of_any_loss": 0.27150193243986354,
@@ -207,7 +248,72 @@
     "normal_table_1": 2.994151852007932,
     "normal_table_2": 2.89213467488265
    }
+  },
+  {
+   "law": "tapered",
+   "start": "poisson_same_mean",
+   "chance_of_any_loss": 0.2756991917306917,
+   "chance_of_total_loss": 0.06429843795101864,
+   "expected_loss": 0.15887493165930075,
+   "spread_without_load": 0.0561395386385422,
+   "spread": {
+    "student_table_1": 0.1461462318722615,
+    "student_table_2": 0.1492828321799827,
+    "normal_table_1": 0.17215038342705696,
+    "normal_table_2": 0.1661458515802378
+   },
+   "multiple": {
+    "student_table_1": 2.603267419300198,
+    "student_table_2": 2.6591389206304172,
+    "normal_table_1": 3.066473070529802,
+    "normal_table_2": 2.9595157995504358
+   }
+  },
+  {
+   "law": "count since 1973",
+   "start": "burn",
+   "chance_of_any_loss": 0.28365651128587654,
+   "chance_of_total_loss": 0.1052388770572632,
+   "expected_loss": 0.1785878662281817,
+   "spread_without_load": 0.0635038492126811,
+   "spread": {
+    "student_table_1": 0.16010981329172036,
+    "student_table_2": 0.16381920878230755,
+    "normal_table_1": 0.19088665790299086,
+    "normal_table_2": 0.1843808880495264
+   },
+   "multiple": {
+    "student_table_1": 2.521261549917954,
+    "student_table_2": 2.579673686136091,
+    "normal_table_1": 3.0059068902058406,
+    "normal_table_2": 2.903460031722098
+   }
   }
+ ],
+ "events_expected_by_year_end": {
+  "empirical": [
+   1995.3605856425952,
+   4055.942427636444,
+   6167.536707437405
+  ],
+  "plain": [
+   1721.9202868019572,
+   3378.7228155974726,
+   5005.544078149422
+  ],
+  "tapered": [
+   1706.7446440951894,
+   3342.4269937066515,
+   4944.831740769961
+  ]
+ },
+ "poisson_events_per_year": 1788.9827313888595,
+ "events_at_each_level_since_1973": [
+  6,
+  4,
+  4,
+  2,
+  2
  ],
  "digital": [
   {

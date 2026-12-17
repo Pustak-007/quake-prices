@@ -7,20 +7,20 @@ of a contract on it?
 standard statistical model of earthquake clusters give better chances for that than simple counting?
 
 <!-- results: written by paper/make.py -->
-**Answer.** A little better than simple baselines, and less so where it matters most. On 3,897 test days (1 January 2016 to
+**Answer.** A little better than counting, and not in the tail. On 3,897 test days (1 January 2016 to
 1 September 2026), an earthquake-cascade model (ETAS) beats the main baseline, a Poisson process with the rate of the last year, by
-0.022 in log score per day (95% interval 0.014 to 0.031). The rule was committed before the test years were scored. To be read with it:
+0.022 in log score per day (95% interval 0.014 to 0.031). The rule was written before the test years were scored. To be read with it:
 
-- Against the toughest baseline, the plain share of past days, the gain is about half: 0.011 (0.004 to 0.018).
-- **From magnitude 6.4 up there is no clear advantage.** At 5.2 and 5.4 the forecasts are slightly too low, and in 2 of 11 years
-  the number of events is outside its 95% range.
-- Magnitudes are those of the December 2026 download. For 106 days the catalogue was rebuilt as it looked at the time: the first public magnitude of
-  17% of the events was off by 0.2 or more. Forecasts moved by 0.006 on average at the most sensitive strike and by 0.06 at
-  most, but the class of the day's largest event, read five hours after the day, was another one on 14 days of 106.
-- The magnitude law that won for the daily ladder is wrong for a catastrophe bond: it expects 26 events of M8.5 or more since 1973, where
-  6 were seen. The choice of that law moves the spread of an example bond more than the published price of risk does.
+- Against the toughest of three baselines, the plain share of past days, the gain is about half: 0.011 (0.004 to 0.018).
+- **From magnitude 6.4 up there is no clear advantage**, and over the share of past days it is clear at 5.6 and 5.8 only. At 5.2 and
+  5.4 the forecasts are slightly too low.
+- The scores use magnitudes as downloaded in December 2026. For 106 days the catalogue was rebuilt as it looked at the time. Of the events
+  that were at 5.0 or more, 17% had moved by 0.2 or more since their first value. Forecasts moved by 0.006 on average at the most
+  sensitive strike and by 0.06 at most, but the class of the day's largest event, read five hours after the day, was another one on 14 days.
+- The magnitude law that won for the daily ladder must not be carried over to a catastrophe bond: it expects 26 events of M8.5 or more
+  since 1973, where 6 were seen. In the example bond that error is larger than the whole published risk load.
 
-114 tests; every one of the 54 errors planted in the code is noticed.
+121 tests. All 61 errors planted in the code are noticed; that list grew together with the tests.
 <!-- end of results -->
 
 ![Gain of the ETAS model over three baselines, and by strike](paper/figures/headline.png)
@@ -55,7 +55,8 @@ python examples/one_day.py      # a simulated history, and the chances for its n
 ## With real data
 
 The catalogue is the public-domain [ComCat](https://earthquake.usgs.gov/fdsnws/event/1/) of the U.S. Geological Survey. It
-changes after the fact, so a new download gives slightly different numbers.
+changes after the fact, so a new download gives slightly different numbers, and `paper/make.py` then stops at sentences that no longer
+hold. `python paper/make.py --numbers-only` writes the numbers all the same.
 
 ```sh
 quakeprices fetch-comcat data/usgs --until 2026-12-17
