@@ -238,3 +238,9 @@ One primary number per part. All others are secondary and reported in full, what
   end of their day" compared seconds, and 695 of the 1,060 markets close at 23:59:59, so it counted all of them. It now counts
   markets closed a minute or more before the end of their day. The script was run a second time for this; every other number of
   `results/part_b.json` is the same in both runs (compared with `diff`). No choice was changed.
+- 2026-12-18, **after** the run and after a review by a reader who had not seen the results (third run): outputs were added and no
+  choice was changed. Added to `results/part_b.json`: mean bid and mean ask per strike, the share of days on which the model lies
+  between bid and ask, mean half spread; how much of the summed score falls on the best ten days in a row; a variant that counts
+  each deleted event without a twin once (the false M7.0 of 24 October was stored under two codes and, by the rule, counted
+  twice); for strikes left out for want of a bid, how they settled. A recursive comparison of the second and third outputs found
+  no earlier number changed or missing. The primary numbers stay those of the rule; the added ones are labelled after the fact.

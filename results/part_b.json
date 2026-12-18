@@ -685,7 +685,11 @@
      },
      "mean_mid": 0.8923557692307693,
      "mean_model": 0.9011689221776322,
-     "share_settled_yes": 0.875
+     "share_settled_yes": 0.875,
+     "mean_bid": 0.8412499999999999,
+     "mean_ask": 0.9434615384615385,
+     "share_model_inside_the_quotes": 0.7692307692307693,
+     "share_model_below_the_bid": 0.09615384615384616
     },
     {
      "strike": 5.4,
@@ -697,7 +701,11 @@
      },
      "mean_mid": 0.7757619047619048,
      "mean_model": 0.7598202810530609,
-     "share_settled_yes": 0.7333333333333333
+     "share_settled_yes": 0.7333333333333333,
+     "mean_bid": 0.711047619047619,
+     "mean_ask": 0.8404761904761905,
+     "share_model_inside_the_quotes": 0.638095238095238,
+     "share_model_below_the_bid": 0.3047619047619048
     },
     {
      "strike": 5.6,
@@ -709,7 +717,11 @@
      },
      "mean_mid": 0.6256190476190474,
      "mean_model": 0.6012447451029445,
-     "share_settled_yes": 0.5714285714285714
+     "share_settled_yes": 0.5714285714285714,
+     "mean_bid": 0.5548571428571428,
+     "mean_ask": 0.6963809523809524,
+     "share_model_inside_the_quotes": 0.580952380952381,
+     "share_model_below_the_bid": 0.37142857142857144
     },
     {
      "strike": 5.8,
@@ -721,7 +733,11 @@
      },
      "mean_mid": 0.4661538461538462,
      "mean_model": 0.4414086670288479,
-     "share_settled_yes": 0.41346153846153844
+     "share_settled_yes": 0.41346153846153844,
+     "mean_bid": 0.39903846153846156,
+     "mean_ask": 0.5332692307692308,
+     "share_model_inside_the_quotes": 0.5865384615384616,
+     "share_model_below_the_bid": 0.3557692307692308
     },
     {
      "strike": 6.0,
@@ -733,7 +749,11 @@
      },
      "mean_mid": 0.34802884615384616,
      "mean_model": 0.3093539037375953,
-     "share_settled_yes": 0.3173076923076923
+     "share_settled_yes": 0.3173076923076923,
+     "mean_bid": 0.28028846153846154,
+     "mean_ask": 0.4157692307692308,
+     "share_model_inside_the_quotes": 0.5961538461538461,
+     "share_model_below_the_bid": 0.34615384615384615
     },
     {
      "strike": 6.2,
@@ -745,7 +765,11 @@
      },
      "mean_mid": 0.2532380952380952,
      "mean_model": 0.2040419615917473,
-     "share_settled_yes": 0.21904761904761905
+     "share_settled_yes": 0.21904761904761905,
+     "mean_bid": 0.19047619047619052,
+     "mean_ask": 0.316,
+     "share_model_inside_the_quotes": 0.6,
+     "share_model_below_the_bid": 0.38095238095238093
     },
     {
      "strike": 6.4,
@@ -757,7 +781,11 @@
      },
      "mean_mid": 0.19177884615384616,
      "mean_model": 0.13538400445896384,
-     "share_settled_yes": 0.18269230769230768
+     "share_settled_yes": 0.18269230769230768,
+     "mean_bid": 0.12980769230769232,
+     "mean_ask": 0.25375000000000003,
+     "share_model_inside_the_quotes": 0.5,
+     "share_model_below_the_bid": 0.4519230769230769
     },
     {
      "strike": 6.6,
@@ -769,7 +797,11 @@
      },
      "mean_mid": 0.14716346153846155,
      "mean_model": 0.09141942058727122,
-     "share_settled_yes": 0.10576923076923077
+     "share_settled_yes": 0.10576923076923077,
+     "mean_bid": 0.08807692307692308,
+     "mean_ask": 0.20625000000000002,
+     "share_model_inside_the_quotes": 0.4807692307692308,
+     "share_model_below_the_bid": 0.4807692307692308
     },
     {
      "strike": 6.8,
@@ -781,7 +813,11 @@
      },
      "mean_mid": 0.1164077669902913,
      "mean_model": 0.05970187516376576,
-     "share_settled_yes": 0.06796116504854369
+     "share_settled_yes": 0.06796116504854369,
+     "mean_bid": 0.0620388349514563,
+     "mean_ask": 0.17077669902912618,
+     "share_model_inside_the_quotes": 0.5339805825242718,
+     "share_model_below_the_bid": 0.42718446601941745
     },
     {
      "strike": 7.0,
@@ -793,14 +829,19 @@
      },
      "mean_mid": 0.08577319587628868,
      "mean_model": 0.03892659212180139,
-     "share_settled_yes": 0.030927835051546393
+     "share_settled_yes": 0.030927835051546393,
+     "mean_bid": 0.03793814432989691,
+     "mean_ask": 0.13360824742268043,
+     "share_model_inside_the_quotes": 0.7216494845360825,
+     "share_model_below_the_bid": 0.26804123711340205
     }
    ],
    "pooled": {
     "value": 0.0358697219688996,
     "low": 0.024833142421172603,
     "high": 0.04848416097624733
-   }
+   },
+   "mean_half_spread": 0.06085507246376812
   },
   "gap_download": {
    "by_strike": [
@@ -814,7 +855,11 @@
      },
      "mean_mid": 0.8923557692307693,
      "mean_model": 0.9008782681063459,
-     "share_settled_yes": 0.875
+     "share_settled_yes": 0.875,
+     "mean_bid": 0.8412499999999999,
+     "mean_ask": 0.9434615384615385,
+     "share_model_inside_the_quotes": 0.7307692307692307,
+     "share_model_below_the_bid": 0.125
     },
     {
      "strike": 5.4,
@@ -826,7 +871,11 @@
      },
      "mean_mid": 0.7757619047619048,
      "mean_model": 0.7594642901531781,
-     "share_settled_yes": 0.7333333333333333
+     "share_settled_yes": 0.7333333333333333,
+     "mean_bid": 0.711047619047619,
+     "mean_ask": 0.8404761904761905,
+     "share_model_inside_the_quotes": 0.6476190476190476,
+     "share_model_below_the_bid": 0.3047619047619048
     },
     {
      "strike": 5.6,
@@ -838,7 +887,11 @@
      },
      "mean_mid": 0.6256190476190474,
      "mean_model": 0.6008959793994287,
-     "share_settled_yes": 0.5714285714285714
+     "share_settled_yes": 0.5714285714285714,
+     "mean_bid": 0.5548571428571428,
+     "mean_ask": 0.6963809523809524,
+     "share_model_inside_the_quotes": 0.580952380952381,
+     "share_model_below_the_bid": 0.38095238095238093
     },
     {
      "strike": 5.8,
@@ -850,7 +903,11 @@
      },
      "mean_mid": 0.4661538461538462,
      "mean_model": 0.4411236844062546,
-     "share_settled_yes": 0.41346153846153844
+     "share_settled_yes": 0.41346153846153844,
+     "mean_bid": 0.39903846153846156,
+     "mean_ask": 0.5332692307692308,
+     "share_model_inside_the_quotes": 0.5673076923076923,
+     "share_model_below_the_bid": 0.375
     },
     {
      "strike": 6.0,
@@ -862,7 +919,11 @@
      },
      "mean_mid": 0.34802884615384616,
      "mean_model": 0.30914605741662954,
-     "share_settled_yes": 0.3173076923076923
+     "share_settled_yes": 0.3173076923076923,
+     "mean_bid": 0.28028846153846154,
+     "mean_ask": 0.4157692307692308,
+     "share_model_inside_the_quotes": 0.5961538461538461,
+     "share_model_below_the_bid": 0.3557692307692308
     },
     {
      "strike": 6.2,
@@ -874,7 +935,11 @@
      },
      "mean_mid": 0.2532380952380952,
      "mean_model": 0.20390360310526248,
-     "share_settled_yes": 0.21904761904761905
+     "share_settled_yes": 0.21904761904761905,
+     "mean_bid": 0.19047619047619052,
+     "mean_ask": 0.316,
+     "share_model_inside_the_quotes": 0.6,
+     "share_model_below_the_bid": 0.38095238095238093
     },
     {
      "strike": 6.4,
@@ -886,7 +951,11 @@
      },
      "mean_mid": 0.19177884615384616,
      "mean_model": 0.1352923522196283,
-     "share_settled_yes": 0.18269230769230768
+     "share_settled_yes": 0.18269230769230768,
+     "mean_bid": 0.12980769230769232,
+     "mean_ask": 0.25375000000000003,
+     "share_model_inside_the_quotes": 0.5,
+     "share_model_below_the_bid": 0.4519230769230769
     },
     {
      "strike": 6.6,
@@ -898,7 +967,11 @@
      },
      "mean_mid": 0.14716346153846155,
      "mean_model": 0.09134670762102785,
-     "share_settled_yes": 0.10576923076923077
+     "share_settled_yes": 0.10576923076923077,
+     "mean_bid": 0.08807692307692308,
+     "mean_ask": 0.20625000000000002,
+     "share_model_inside_the_quotes": 0.46153846153846156,
+     "share_model_below_the_bid": 0.5
     },
     {
      "strike": 6.8,
@@ -910,7 +983,11 @@
      },
      "mean_mid": 0.1164077669902913,
      "mean_model": 0.05965725309610171,
-     "share_settled_yes": 0.06796116504854369
+     "share_settled_yes": 0.06796116504854369,
+     "mean_bid": 0.0620388349514563,
+     "mean_ask": 0.17077669902912618,
+     "share_model_inside_the_quotes": 0.5339805825242718,
+     "share_model_below_the_bid": 0.42718446601941745
     },
     {
      "strike": 7.0,
@@ -922,14 +999,19 @@
      },
      "mean_mid": 0.08577319587628868,
      "mean_model": 0.03889033634623476,
-     "share_settled_yes": 0.030927835051546393
+     "share_settled_yes": 0.030927835051546393,
+     "mean_bid": 0.03793814432989691,
+     "mean_ask": 0.13360824742268043,
+     "share_model_inside_the_quotes": 0.7216494845360825,
+     "share_model_below_the_bid": 0.26804123711340205
     }
    ],
    "pooled": {
     "value": 0.03605833663804091,
     "low": 0.02519473188075276,
     "high": 0.048531323084161866
-   }
+   },
+   "mean_half_spread": 0.06085507246376812
   },
   "profit": {
    "margin": 0.02,
@@ -1564,7 +1646,11 @@
       },
       "mean_mid": 0.8583035714285714,
       "mean_model": 0.8380717345952879,
-      "share_settled_yes": 0.7678571428571429
+      "share_settled_yes": 0.7678571428571429,
+      "mean_bid": 0.81875,
+      "mean_ask": 0.8978571428571429,
+      "share_model_inside_the_quotes": 0.6071428571428571,
+      "share_model_below_the_bid": 0.3392857142857143
      },
      {
       "strike": 5.4,
@@ -1576,7 +1662,11 @@
       },
       "mean_mid": 0.713486842105263,
       "mean_model": 0.6718820188361181,
-      "share_settled_yes": 0.631578947368421
+      "share_settled_yes": 0.631578947368421,
+      "mean_bid": 0.6638157894736841,
+      "mean_ask": 0.7631578947368421,
+      "share_model_inside_the_quotes": 0.47368421052631576,
+      "share_model_below_the_bid": 0.4605263157894737
      },
      {
       "strike": 5.6,
@@ -1588,7 +1678,11 @@
       },
       "mean_mid": 0.5495402298850576,
       "mean_model": 0.5122552892297865,
-      "share_settled_yes": 0.4827586206896552
+      "share_settled_yes": 0.4827586206896552,
+      "mean_bid": 0.4977011494252873,
+      "mean_ask": 0.6013793103448275,
+      "share_model_inside_the_quotes": 0.5517241379310345,
+      "share_model_below_the_bid": 0.367816091954023
      },
      {
       "strike": 5.8,
@@ -1600,7 +1694,11 @@
       },
       "mean_mid": 0.40591397849462374,
       "mean_model": 0.36500188617493956,
-      "share_settled_yes": 0.3333333333333333
+      "share_settled_yes": 0.3333333333333333,
+      "mean_bid": 0.35032258064516125,
+      "mean_ask": 0.46150537634408606,
+      "share_model_inside_the_quotes": 0.5053763440860215,
+      "share_model_below_the_bid": 0.43010752688172044
      },
      {
       "strike": 6.0,
@@ -1612,7 +1710,11 @@
       },
       "mean_mid": 0.29484375,
       "mean_model": 0.25164451449017083,
-      "share_settled_yes": 0.25
+      "share_settled_yes": 0.25,
+      "mean_bid": 0.24854166666666666,
+      "mean_ask": 0.3411458333333333,
+      "share_model_inside_the_quotes": 0.5,
+      "share_model_below_the_bid": 0.40625
      },
      {
       "strike": 6.2,
@@ -1624,7 +1726,11 @@
       },
       "mean_mid": 0.2086734693877551,
       "mean_model": 0.16499189870431302,
-      "share_settled_yes": 0.16326530612244897
+      "share_settled_yes": 0.16326530612244897,
+      "mean_bid": 0.16479591836734692,
+      "mean_ask": 0.2525510204081633,
+      "share_model_inside_the_quotes": 0.46938775510204084,
+      "share_model_below_the_bid": 0.45918367346938777
      },
      {
       "strike": 6.4,
@@ -1636,7 +1742,11 @@
       },
       "mean_mid": 0.15309782608695652,
       "mean_model": 0.10912739025709747,
-      "share_settled_yes": 0.11956521739130435
+      "share_settled_yes": 0.11956521739130435,
+      "mean_bid": 0.12282608695652175,
+      "mean_ask": 0.1833695652173913,
+      "share_model_inside_the_quotes": 0.34782608695652173,
+      "share_model_below_the_bid": 0.6086956521739131
      },
      {
       "strike": 6.6,
@@ -1648,7 +1758,11 @@
       },
       "mean_mid": 0.12585106382978722,
       "mean_model": 0.07395053922200233,
-      "share_settled_yes": 0.06382978723404255
+      "share_settled_yes": 0.06382978723404255,
+      "mean_bid": 0.08968085106382981,
+      "mean_ask": 0.16202127659574464,
+      "share_model_inside_the_quotes": 0.35106382978723405,
+      "share_model_below_the_bid": 0.648936170212766
      },
      {
       "strike": 6.8,
@@ -1660,7 +1774,11 @@
       },
       "mean_mid": 0.09578947368421052,
       "mean_model": 0.04837474789892709,
-      "share_settled_yes": 0.042105263157894736
+      "share_settled_yes": 0.042105263157894736,
+      "mean_bid": 0.06663157894736842,
+      "mean_ask": 0.12494736842105265,
+      "share_model_inside_the_quotes": 0.29473684210526313,
+      "share_model_below_the_bid": 0.6842105263157895
      },
      {
       "strike": 7.0,
@@ -1672,14 +1790,19 @@
       },
       "mean_mid": 0.07005208333333335,
       "mean_model": 0.03150557391388432,
-      "share_settled_yes": 0.020833333333333332
+      "share_settled_yes": 0.020833333333333332,
+      "mean_bid": 0.03979166666666667,
+      "mean_ask": 0.10031250000000003,
+      "share_model_inside_the_quotes": 0.3229166666666667,
+      "share_model_below_the_bid": 0.6770833333333334
      }
     ],
     "pooled": {
      "value": 0.04178966891633848,
      "low": 0.032619531471666435,
      "high": 0.05131452611685541
-    }
+    },
+    "mean_half_spread": 0.041081540203850506
    },
    "profit": {
     "margin": 0.02,
@@ -1896,7 +2019,11 @@
       },
       "mean_mid": 0.7672413793103449,
       "mean_model": 0.7059720678067927,
-      "share_settled_yes": 0.5517241379310345
+      "share_settled_yes": 0.5517241379310345,
+      "mean_bid": 0.7268965517241379,
+      "mean_ask": 0.8075862068965517,
+      "share_model_inside_the_quotes": 0.3793103448275862,
+      "share_model_below_the_bid": 0.5862068965517241
      },
      {
       "strike": 5.4,
@@ -1908,7 +2035,11 @@
       },
       "mean_mid": 0.58,
       "mean_model": 0.5256323763687147,
-      "share_settled_yes": 0.4716981132075472
+      "share_settled_yes": 0.4716981132075472,
+      "mean_bid": 0.5388679245283019,
+      "mean_ask": 0.6211320754716981,
+      "share_model_inside_the_quotes": 0.4716981132075472,
+      "share_model_below_the_bid": 0.4528301886792453
      },
      {
       "strike": 5.6,
@@ -1920,7 +2051,11 @@
       },
       "mean_mid": 0.427,
       "mean_model": 0.38343942476739945,
-      "share_settled_yes": 0.35714285714285715
+      "share_settled_yes": 0.35714285714285715,
+      "mean_bid": 0.3777142857142857,
+      "mean_ask": 0.4762857142857143,
+      "share_model_inside_the_quotes": 0.5857142857142857,
+      "share_model_below_the_bid": 0.32857142857142857
      },
      {
       "strike": 5.8,
@@ -1932,7 +2067,11 @@
       },
       "mean_mid": 0.3182530120481928,
       "mean_model": 0.2661237476092951,
-      "share_settled_yes": 0.25301204819277107
+      "share_settled_yes": 0.25301204819277107,
+      "mean_bid": 0.26759036144578313,
+      "mean_ask": 0.3689156626506023,
+      "share_model_inside_the_quotes": 0.4939759036144578,
+      "share_model_below_the_bid": 0.40963855421686746
      },
      {
       "strike": 6.0,
@@ -1944,7 +2083,11 @@
       },
       "mean_mid": 0.22040229885057472,
       "mean_model": 0.17938023716420887,
-      "share_settled_yes": 0.1724137931034483
+      "share_settled_yes": 0.1724137931034483,
+      "mean_bid": 0.18333333333333332,
+      "mean_ask": 0.2574712643678162,
+      "share_model_inside_the_quotes": 0.5747126436781609,
+      "share_model_below_the_bid": 0.3563218390804598
      },
      {
       "strike": 6.2,
@@ -1956,7 +2099,11 @@
       },
       "mean_mid": 0.15615384615384614,
       "mean_model": 0.11585400080113953,
-      "share_settled_yes": 0.10989010989010989
+      "share_settled_yes": 0.10989010989010989,
+      "mean_bid": 0.1167032967032967,
+      "mean_ask": 0.1956043956043956,
+      "share_model_inside_the_quotes": 0.6153846153846154,
+      "share_model_below_the_bid": 0.34065934065934067
      },
      {
       "strike": 6.4,
@@ -1968,7 +2115,11 @@
       },
       "mean_mid": 0.1247752808988764,
       "mean_model": 0.07566697939643224,
-      "share_settled_yes": 0.07865168539325842
+      "share_settled_yes": 0.07865168539325842,
+      "mean_bid": 0.08921348314606743,
+      "mean_ask": 0.16033707865168542,
+      "share_model_inside_the_quotes": 0.4606741573033708,
+      "share_model_below_the_bid": 0.4943820224719101
      },
      {
       "strike": 6.6,
@@ -1980,7 +2131,11 @@
       },
       "mean_mid": 0.1016842105263158,
       "mean_model": 0.051136742879515584,
-      "share_settled_yes": 0.05263157894736842
+      "share_settled_yes": 0.05263157894736842,
+      "mean_bid": 0.06589473684210527,
+      "mean_ask": 0.13747368421052636,
+      "share_model_inside_the_quotes": 0.5263157894736842,
+      "share_model_below_the_bid": 0.45263157894736844
      },
      {
       "strike": 6.8,
@@ -1992,7 +2147,11 @@
       },
       "mean_mid": 0.0706842105263158,
       "mean_model": 0.03333964815429285,
-      "share_settled_yes": 0.031578947368421054
+      "share_settled_yes": 0.031578947368421054,
+      "mean_bid": 0.04063157894736841,
+      "mean_ask": 0.10073684210526314,
+      "share_model_inside_the_quotes": 0.43157894736842106,
+      "share_model_below_the_bid": 0.5473684210526316
      },
      {
       "strike": 7.0,
@@ -2004,14 +2163,19 @@
       },
       "mean_mid": 0.05927835051546393,
       "mean_model": 0.021735942270827063,
-      "share_settled_yes": 0.020618556701030927
+      "share_settled_yes": 0.020618556701030927,
+      "mean_bid": 0.027113402061855675,
+      "mean_ask": 0.09144329896907218,
+      "share_model_inside_the_quotes": 0.4020618556701031,
+      "share_model_below_the_bid": 0.5979381443298969
      }
     ],
     "pooled": {
      "value": 0.04516155117847569,
      "low": 0.030254177104142556,
      "high": 0.06574423442403285
-    }
+    },
+    "mean_half_spread": 0.038479087452471486
    },
    "profit": {
     "margin": 0.02,
@@ -2228,7 +2392,11 @@
       },
       "mean_mid": 0.5393749999999999,
       "mean_model": 0.48416730096003335,
-      "share_settled_yes": 0.1875
+      "share_settled_yes": 0.1875,
+      "mean_bid": 0.49249999999999994,
+      "mean_ask": 0.58625,
+      "share_model_inside_the_quotes": 0.25,
+      "share_model_below_the_bid": 0.75
      },
      {
       "strike": 5.4,
@@ -2240,7 +2408,11 @@
       },
       "mean_mid": 0.38402777777777786,
       "mean_model": 0.3319707867393263,
-      "share_settled_yes": 0.2222222222222222
+      "share_settled_yes": 0.2222222222222222,
+      "mean_bid": 0.32583333333333336,
+      "mean_ask": 0.4422222222222222,
+      "share_model_inside_the_quotes": 0.6666666666666666,
+      "share_model_below_the_bid": 0.3055555555555556
      },
      {
       "strike": 5.6,
@@ -2252,7 +2424,11 @@
       },
       "mean_mid": 0.28,
       "mean_model": 0.22955980494559286,
-      "share_settled_yes": 0.1346153846153846
+      "share_settled_yes": 0.1346153846153846,
+      "mean_bid": 0.22288461538461535,
+      "mean_ask": 0.33711538461538465,
+      "share_model_inside_the_quotes": 0.6153846153846154,
+      "share_model_below_the_bid": 0.3269230769230769
      },
      {
       "strike": 5.8,
@@ -2264,7 +2440,11 @@
       },
       "mean_mid": 0.21328571428571427,
       "mean_model": 0.15367395182242255,
-      "share_settled_yes": 0.11428571428571428
+      "share_settled_yes": 0.11428571428571428,
+      "mean_bid": 0.16985714285714282,
+      "mean_ask": 0.2567142857142857,
+      "share_model_inside_the_quotes": 0.44285714285714284,
+      "share_model_below_the_bid": 0.4857142857142857
      },
      {
       "strike": 6.0,
@@ -2276,7 +2456,11 @@
       },
       "mean_mid": 0.14071428571428574,
       "mean_model": 0.10154075866252546,
-      "share_settled_yes": 0.09090909090909091
+      "share_settled_yes": 0.09090909090909091,
+      "mean_bid": 0.11025974025974028,
+      "mean_ask": 0.17116883116883114,
+      "share_model_inside_the_quotes": 0.4675324675324675,
+      "share_model_below_the_bid": 0.4675324675324675
      },
      {
       "strike": 6.2,
@@ -2288,7 +2472,11 @@
       },
       "mean_mid": 0.1113253012048193,
       "mean_model": 0.06396889336617857,
-      "share_settled_yes": 0.04819277108433735
+      "share_settled_yes": 0.04819277108433735,
+      "mean_bid": 0.07180722891566264,
+      "mean_ask": 0.15084337349397592,
+      "share_model_inside_the_quotes": 0.46987951807228917,
+      "share_model_below_the_bid": 0.4819277108433735
      },
      {
       "strike": 6.4,
@@ -2300,7 +2488,11 @@
       },
       "mean_mid": 0.08858823529411763,
       "mean_model": 0.04133752998610164,
-      "share_settled_yes": 0.047058823529411764
+      "share_settled_yes": 0.047058823529411764,
+      "mean_bid": 0.05082352941176472,
+      "mean_ask": 0.12635294117647058,
+      "share_model_inside_the_quotes": 0.43529411764705883,
+      "share_model_below_the_bid": 0.5529411764705883
      },
      {
       "strike": 6.6,
@@ -2312,7 +2504,11 @@
       },
       "mean_mid": 0.08755434782608695,
       "mean_model": 0.02762050695162952,
-      "share_settled_yes": 0.03260869565217391
+      "share_settled_yes": 0.03260869565217391,
+      "mean_bid": 0.04554347826086956,
+      "mean_ask": 0.12956521739130433,
+      "share_model_inside_the_quotes": 0.33695652173913043,
+      "share_model_below_the_bid": 0.6521739130434783
      },
      {
       "strike": 6.8,
@@ -2324,7 +2520,11 @@
       },
       "mean_mid": 0.05747252747252748,
       "mean_model": 0.017878082012376794,
-      "share_settled_yes": 0.01098901098901099
+      "share_settled_yes": 0.01098901098901099,
+      "mean_bid": 0.02538461538461538,
+      "mean_ask": 0.08956043956043955,
+      "share_model_inside_the_quotes": 0.4065934065934066,
+      "share_model_below_the_bid": 0.5934065934065934
      },
      {
       "strike": 7.0,
@@ -2336,14 +2536,19 @@
       },
       "mean_mid": 0.04919354838709677,
       "mean_model": 0.011634584221240493,
-      "share_settled_yes": 0.010752688172043012
+      "share_settled_yes": 0.010752688172043012,
+      "mean_bid": 0.019247311827956994,
+      "mean_ask": 0.07913978494623657,
+      "share_model_inside_the_quotes": 0.46236559139784944,
+      "share_model_below_the_bid": 0.5376344086021505
      }
     ],
     "pooled": {
      "value": 0.04766378895943284,
      "low": 0.03493272295730718,
      "high": 0.06266495141426884
-    }
+    },
+    "mean_half_spread": 0.03922302158273381
    },
    "profit": {
     "margin": 0.02,
@@ -2857,5 +3062,52 @@
    ]
   }
  ],
+ "after_review": {
+  "score_total": 14.407824873092443,
+  "largest_sum_over_10_days_in_a_row": 9.988175227819863,
+  "those_10_days_start": "2026-10-30",
+  "deleted_events_without_twin": [
+   "us7000tdyb",
+   "pt26298050",
+   "pt26297050"
+  ],
+  "kept_when_copies_among_deleted_count_once": [
+   "us7000tdyb",
+   "pt26297050"
+  ],
+  "copies_counted_once": {
+   "score": {
+    "value": 0.13594695272297402,
+    "low": -0.025317482535040164,
+    "high": 0.3164625958231931
+   },
+   "gap": {
+    "value": 0.03610075439822055,
+    "low": 0.02488108284280918,
+    "high": 0.048983131417887044
+   },
+   "profit": {
+    "margin": 0.02,
+    "trades": 182,
+    "yes_trades": 17,
+    "won": 125,
+    "days_with_a_trade": 49,
+    "total": 0.6000000000000005,
+    "fees_paid": 2.95,
+    "per_day": {
+     "value": 0.005660377358490571,
+     "low": -0.14934905660377354,
+     "high": 0.16226415094339622
+    },
+    "yes_side_total": -0.5200000000000002,
+    "no_side_total": 1.119999999999999
+   }
+  },
+  "no_bid_at_00": {
+   "strikes": 15,
+   "settled_no": 14,
+   "at_7.0": 8
+  }
+ },
  "dry_run": false
 }

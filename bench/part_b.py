@@ -3,7 +3,8 @@
     python bench/part_b.py DATA/kalshi DATA/usgs DATA/versions results/part_b.json paper/figures
 
 Every choice is fixed in the rule ("Part B" and the entries under "Changes" marked "before any price
-was compared"). The output holds derived numbers only: no quote of a single market is written out.
+was compared"). The output holds derived numbers, plus a small sample: the quotes of the monthly
+and yearly ladders at one moment each. No daily quote, candle or trade is written out.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from quakeprices import periods
-from quakeprices.catalog import DAY, day, load, tenths
+from quakeprices.catalog import DAY, day, distance_km, load, tenths
 from quakeprices.daily import (
     LAW_START,
     LOW,
@@ -105,6 +106,15 @@ class Table:
     def counted(self, variant: str = "model") -> np.ndarray:
         return self.quoted() & (self.yes >= 0) & ~self.reached[variant]
 
+    def side(self, name: str) -> np.ndarray:
+        """Bid or ask in dollars, NaN where there is no quote."""
+        return np.array(
+            [
+                [getattr(q, name) / UNIT if isinstance(q, Quote) else np.nan for q in r]
+                for r in self.quote
+            ]
+        )
+
     def mid(self) -> np.ndarray:
         return np.array(
             [[q.mid if isinstance(q, Quote) else np.nan for q in r] for r in self.quote]
@@ -155,9 +165,23 @@ def gap(table: Table, variant: str = "model") -> dict[str, Any]:
             row["mean_mid"] = float(table.mid()[:, k][counted[:, k]].mean())
             row["mean_model"] = float(table.chance[variant][:, k][counted[:, k]].mean())
             row["share_settled_yes"] = float((table.yes[:, k] == 1)[counted[:, k]].mean())
+            # Added after the review: where the forecast lies between the quotes.
+            bid, ask = (
+                table.side("bid")[:, k][counted[:, k]],
+                table.side("ask")[:, k][counted[:, k]],
+            )
+            model = table.chance[variant][:, k][counted[:, k]]
+            row["mean_bid"], row["mean_ask"] = float(bid.mean()), float(ask.mean())
+            row["share_model_inside_the_quotes"] = float(np.mean((bid <= model) & (model <= ask)))
+            row["share_model_below_the_bid"] = float(np.mean(model < bid))
         rows.append(row)
     pooled = pooled_interval(value.sum(axis=1), counted.sum(axis=1), BLOCK, DRAWS)
-    return {"by_strike": rows, "pooled": asdict(pooled)}
+    half = np.where(counted, (table.side("ask") - table.side("bid")) / 2, 0.0)
+    return {
+        "by_strike": rows,
+        "pooled": asdict(pooled),
+        "mean_half_spread": float(half.sum() / counted.sum()),  # added after the review
+    }
 
 
 def profit(
@@ -378,6 +402,50 @@ def ladders(root: Path, history: History, model: Model, dry: bool = False) -> li
     return out
 
 
+def once(deleted: list[Any]) -> list[Any]:
+    """Deleted events without a copy among the deleted events before them (100 s, 1,000 km)."""
+    kept: list[Any] = []
+    for x in sorted(deleted, key=lambda d: (d.time, d.id)):
+        near = [
+            k for k in kept
+            if abs(k.time - x.time) * 86400 < 100
+            and distance_km(np.array([k.lat]), np.array([k.lon]), x.lat, x.lon)[0] < 1000
+        ]  # fmt: skip
+        if not near:
+            kept.append(x)
+    return kept
+
+
+def after_review(
+    t0: Table, s0: dict[str, Any], days: np.ndarray, grid: list[list[Market]],
+    hours_of: dict[str, Hours], single: History, forecaster: Forecaster, yes: np.ndarray,
+    phantom: list[Any], kept: list[Any],
+) -> dict[str, Any]:  # fmt: skip
+    """Checks added after the hostile review, all results known. No choice of the rule changes."""
+    daily = s0["_series"]
+    window = np.convolve(daily, np.ones(10), mode="valid")
+    first = int(np.argmax(window))
+    once_table = build(0, days, grid, hours_of, single, forecaster, yes)
+    no_bid = np.array([[q == "no bid" for q in row] for row in t0.quote])
+    return {
+        "score_total": float(daily.sum()),
+        "largest_sum_over_10_days_in_a_row": float(window[first]),
+        "those_10_days_start": iso_day(days[first]),
+        "deleted_events_without_twin": [x.id for x in phantom],
+        "kept_when_copies_among_deleted_count_once": [x.id for x in kept],
+        "copies_counted_once": {
+            "score": score(once_table, "model")["model_minus_mid_per_day"],
+            "gap": gap(once_table)["pooled"],
+            "profit": {k: v for k, v in profit(once_table, MARGIN).items() if k != "by_strike"},
+        },
+        "no_bid_at_00": {
+            "strikes": int(no_bid.sum()),
+            "settled_no": int(np.sum(no_bid & (yes == 0))),
+            "at_7.0": int(no_bid[:, -1].sum()),
+        },
+    }
+
+
 def plot(t0: Table, s: dict[str, Any], p: dict[str, Any], g: dict[str, Any], out: Path) -> None:
     figure, axes = plt.subplots(1, 3, figsize=(11, 3.4), layout="constrained")
     for axis in axes:
@@ -445,6 +513,7 @@ def main(root: Path, usgs: Path, versions: Path, out: Path, figures: Path, dry: 
     events = load_events(versions)
     recent = catalog.since(FIRST_VERSIONS)
     phantom = [x for x in load_deleted(versions) if not has_twin(x, recent)]
+    single = once(phantom)  # after the review: deleted events that are copies of each other
     history = History(time, tenth, events, phantom)
     forecaster = Forecaster(model)
 
@@ -515,6 +584,18 @@ def main(root: Path, usgs: Path, versions: Path, out: Path, figures: Path, dry: 
             for h in HOURS[1:]
         ],
         "ladders": ladders(root, history, model, dry),
+        "after_review": after_review(
+            t0,
+            s0,
+            days,
+            grid,
+            hours_of,
+            History(time, tenth, events, single),
+            forecaster,
+            yes,
+            phantom,
+            single,
+        ),
         "dry_run": dry,
     }
     plot(t0, s0, p0, g0, figures / "part-b.png")

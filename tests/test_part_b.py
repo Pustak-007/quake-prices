@@ -4,8 +4,14 @@ import numpy as np
 import part_b
 import pytest
 
-from quakeprices.daily import STRIKES
-from quakeprices.market import Quote
+from quakeprices.catalog import day
+from quakeprices.daily import STRIKES, fit_before
+from quakeprices.etas import Params
+from quakeprices.intraday import DELAY, Forecaster
+from quakeprices.magnitudes import Tapered
+from quakeprices.market import Hours, Market, Quote
+from quakeprices.simulate import simulate
+from quakeprices.versions import Event, Version
 
 DAYS = 40
 
@@ -86,3 +92,38 @@ def test_a_rising_mid_is_counted(same: part_b.Table) -> None:
     same.quote[5][4] = Quote(9000, 9100)
     shape = part_b.shape(same)
     assert shape["mid_rises"] == 1 and shape["days_with_a_rise"] == 1
+
+
+def test_table_uses_the_public_history_for_the_model_and_the_download_for_its_variant() -> None:
+    """``build`` on one invented day: each chance equals a direct call with the right history."""
+    start = day("2026-10-10")
+    truth = Params(mu=1.0, k=0.02, alpha=1.5, c=0.02, p=1.2)
+    time, tenth = simulate(
+        truth, Tapered(1.0, 8.5, 5.0), day("2016-01-01"), start + 1, np.random.default_rng(9)
+    )
+    model = fit_before(time, tenth, day("2026-01-01"))
+    # One recent event whose magnitude was first 7.5 and later 5.5: public at the moment, it is 7.5.
+    origin = start - 0.5
+    early = Version(origin + 0.01, origin + 0.01, "us", "a", 1.0, False, origin, 7.5)
+    late = Version(start + 3, start + 3, "us", "a", 1.0, False, origin, 5.5)
+    old = time < part_b.FIRST_VERSIONS
+    t = np.sort(np.append(time[old], origin))
+    m = np.append(tenth[old], 55)[np.argsort(np.append(time[old], origin), kind="stable")]
+    history = part_b.History(t, m, [Event("x", (early, late))], [])
+    pt, pm = history.public(start)
+    assert pm[pt == origin].tolist() == [75]
+    assert np.array_equal(pt[pt < part_b.FIRST_VERSIONS], time[old])
+
+    hours = Hours(np.array([int(start * 86400)]), np.array([3000]), np.array([3500]), 0, 0)
+    grid = [[Market(f"T{s}", "E", start, int(s), 0, 10**12, 10**12, "no", "0.0000", 0.0)
+             for s in STRIKES]]  # fmt: skip
+    yes = np.zeros((1, len(STRIKES)), int)
+    f = Forecaster(model)
+    table = part_b.build(
+        0, np.array([start]), grid, {g.ticker: hours for g in grid[0]}, history, f, yes
+    )
+    assert np.array_equal(table.chance["model"][0], f.chance(pt, pm, start, start)[0])
+    assert np.array_equal(table.chance["download"][0], f.chance(t, m, start, start)[0])
+    assert np.array_equal(table.chance["no_cut"][0], f.chance(pt, pm, start, start, 0.0)[0])
+    assert table.chance["model"][0][0] > table.chance["download"][0][0]  # the 7.5 counts
+    assert DELAY == 1 / 24

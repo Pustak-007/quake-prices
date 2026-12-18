@@ -2,306 +2,517 @@
  {
   "file": "etas.py",
   "error": "first scored event has no rate",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "simultaneous events excite each other",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "sign of the slope in c",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "slope in p without digamma",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "too few decay rates",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "slow decay rates missing",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "aftershocks before the window counted",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "expected count includes the past",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "etas.py",
   "error": "series of the slope near p = 1",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fit.py",
   "error": "chain rule forgotten",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fit.py",
   "error": "one-sided interval",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "magnitudes.py",
   "error": "strike without rounding",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "magnitudes.py",
   "error": "b as if not binned",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "magnitudes.py",
   "error": "sampled magnitudes one bin up",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "catalog.py",
   "error": "cut includes its end",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "catalog.py",
   "error": "halves round to even",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "catalog.py",
   "error": "explosions counted",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "completeness.py",
   "error": "goodness of fit too lax",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "completeness.py",
   "error": "aftershock taken as a main shock",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "simulate.py",
   "error": "aftershocks of history at wrong times",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "simulate.py",
   "error": "boost from the wrong magnitude",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "residuals.py",
   "error": "path scaled to its last event",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fetch/comcat.py",
   "error": "count check off",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fetch/kalshi.py",
   "error": "only the first page",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fetch/kalshi.py",
   "error": "older trades not asked for",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fetch/archive.py",
   "error": "checksum ignored",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "event at the moment of the forecast used",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "aftershocks of new events forgotten",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "background of one day only",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "Poisson strike without rounding",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "strike itself counted as below",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "series for slow decay rates",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "forecast.py",
   "error": "ends of a step swapped",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "fit sees an event at its end",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "magnitude law from all years",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "recent rate sees the day itself",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "past days at the strike count as below",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "magnitude at the strike does not reach it",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "day after the period counted",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "blocks half as long",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "blocks repeat one day",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "interval narrower than it says",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "score.py",
   "error": "upper limit too low",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "recent rate over two years",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "daily.py",
   "error": "another start year for the magnitude law",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "magnitudes.py",
   "error": "empirical law joined elsewhere",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "residuals.py",
   "error": "correlation of the next but one",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "a twin needs only the time or the place",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "versions from the future used",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "late arrival replaces a newer version",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "newest source shown, not the heaviest",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "deleted products still shown",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "deleted events shown for ever",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "event dated after the moment used",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "versions.py",
   "error": "early magnitudes cut, not rounded",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "fetch/comcat.py",
   "error": "deleted events not asked for",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "layers.py",
   "error": "load with the wrong sign",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "layers.py",
   "error": "Student law replaced by the normal one",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "layers.py",
   "error": "load on the whole term",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "layers.py",
   "error": "spread paid on what is left after the loss",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
  },
  {
   "file": "layers.py",
   "error": "every term one year long",
-  "noticed": true
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "fee rate 0.08",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "fee rounded down",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "prices with two decimals misread",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "a strike without a bid counts",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "a strike without an ask counts",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "candle that ends at the moment not used",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "market closed at the moment still counts",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "market opening at the moment counts",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "locked quote counts",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "No scored with the chance of Yes",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "fee of a Yes ignored",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "No bought at one minus the ask",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "fee not paid",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "settlement value not checked",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "strike of the ticker not checked",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "two different candles for one hour kept",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "market.py",
+  "error": "margin ignored",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "events of the last hour used",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "window starts at midnight at every moment",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "yesterday's events decide today's strikes",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "event at the strike does not reach it",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "window always a whole day",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "windows of other lengths share a solution",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "resampled sum not divided by its count",
+  "noticed": true,
+  "by": "failure"
+ },
+ {
+  "file": "intraday.py",
+  "error": "values of days without a count used",
+  "noticed": true,
+  "by": "failure"
  }
 ]
