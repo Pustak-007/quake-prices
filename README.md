@@ -87,7 +87,7 @@ cd paper && latexmk -pdf quake-prices.tex
   does not mean that prices are fair.
 - **The market data are not in this repository.** They come from Kalshi's public API. Its developer agreement asks for written
   permission to store or share API data other than for a member's own trading; none was obtained, and the comparison was run on
-  a decision recorded in the evaluation rule. Only the fetch code, derived results and a small sample (the mids of the monthly and yearly ladders at one moment each) are
+  a decision recorded in the evaluation rule. Only the fetch code, derived results and a small sample (mid, spread, volume and outcome per strike of the monthly and yearly ladders, at one moment each) are
   published; a reproduction needs its own download.
 - The model has no space, no events below M5.0 and no correction for the events missing after great shocks.
 - The catastrophe bond is an invented example with a worldwide trigger. Its risk load was fitted by others to bonds of 1999 to 2009.

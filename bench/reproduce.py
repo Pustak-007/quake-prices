@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from quakeprices.market import LISTED
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
 FIGURES = ROOT / "paper" / "figures"
@@ -34,6 +36,7 @@ if __name__ == "__main__":
     run("bench/after_review.py", usgs, OUT / "after_review.json")
     run("bench/revisions.py", usgs, versions, OUT / "revisions.json", FIGURES / "revisions.png")
     run("bench/cat_bond.py", usgs, OUT / "cat_bond.json")
+    run("bench/check_download.py", market, LISTED, OUT / "download.json")
     run("bench/part_b.py", market, usgs, versions, OUT / "part_b.json", FIGURES)
     run("bench/mutations.py", OUT / "mutations.json")
     run("paper/make.py")
