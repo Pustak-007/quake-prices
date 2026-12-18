@@ -179,3 +179,54 @@ One primary number per part. All others are secondary and reported in full, what
   promised and Part A had left out; other windows for counting past days; the coverage of the yearly count ranges in simulated years. For the bond: a row from the bare
   counts since 1973, and a Poisson process with the model's own mean count. The range called "exact" above adds one-day-ahead distributions as if independent. No choice and no
   number of Part A changed.
+- 2026-12-18, before any price was compared: **Part B runs.** The owner decided to use the stored market data and to
+  publish results derived from it, after being told that the exchange's developer agreement does not allow this use without
+  written permission. No permission has been asked for or given. No raw market data is redistributed: the repository holds the
+  fetch code, counts and derived results only. No new download was made for Part B.
+- 2026-12-18, before any price was compared: the fee table. Its text was extracted from the exchange's fee schedule (PDF "last
+  updated and effective: July 7, 2026") in a browser. The general trading fee table has 21 rows, not 15: prices $0.01, $0.05,
+  $0.10, ..., $0.95, $0.99, each with the fee for 1 and for 100 contracts. The earlier reading had seen only part of it. The formula
+  above is tested against all 21 rows (`tests/test_market.py`).
+- 2026-12-18, before any price was compared: seen while writing this entry, from the listings only: all 1,060 daily markets of the
+  106 days are finalized, ten strikes a day (5.2 to 7.0); markets opened 3 to 4 hours before their day, except one day whose ten
+  opened 1 hour after its start; listed expected expiries 24, 29 or 39 hours after the start of the day. The monthly and yearly
+  events are November 2026 (finalized), December 2026 and the year 2027 (both open), with their strikes and opening times. An
+  eight-strike yearly event of 2025 listed under the daily series is outside the rule and is left out. Field names of listings
+  and candles, and that candle quotes are strings in dollars with four decimals in both schemas.
+- 2026-12-18, before any price was compared: **details of Part B that were left open.**
+  - Days: the 106 days 2026-09-02 to 2026-12-16, one daily event each. Units of score: natural logs.
+  - Quote at a moment: the last hourly candle with an end at or before the moment, of a market that opened before the moment
+    and had not closed by it (`close_time` after the moment). Close of `yes_bid` and `yes_ask`, from `close_dollars` or `close`.
+    A strike without such a candle, or whose market was closed, or not quoted on both sides, is left out and counted by reason.
+  - Outcome: the field `result` ("yes" or "no"); it must agree with `settlement_value_dollars` (1 or 0). Any other value leaves
+    the strike out and is listed. Settlement against the catalogue: the strikes where today's download says otherwise are listed,
+    and also those where the magnitudes public at the listed expected expiry (`versions.py`, as in `bench/revisions.py`) say otherwise.
+  - Model: the fit of 1 January 2026 (all events before it, start 2000, empirical law from 2005), as the yearly refit of Part A
+    prescribes. Moment t, cut t - 1 hour. Events with an origin before the cut enter, with the magnitude public at t where stored
+    versions exist (events from 25 August 2026, deleted events without a twin as in `bench/revisions.py`), the download's otherwise.
+    The forecast window is from the later of the cut and the day's start to the day's end. At 00:00 the hour before the cut and
+    the moment holds no known event and is treated as empty (a small error that can only lower the chance). At 06, 12 and 18 the
+    window starts at the cut, so the unknown hour inside the day is forecast, and the largest known event of the day before the
+    cut is added: a strike it has already reached is left out (the model's chance would be exactly 1) and counted, with its
+    settlement.
+  - Variants of the model, reported beside the primary, not instead of it: the download's magnitudes and events (as Part A); and
+    no cut (all events before t).
+  - Score: per day, the sum over counted strikes of log(model) minus log(mid), with log(1 - .) for a strike that settled No.
+    A day without a counted strike is left out of the mean and counted. Also reported: the same per strike (mean over the days on
+    which it counts), and the plain baselines B2 and B3 of Part A in place of the model (secondary: does any simple forecast beat
+    the mid?).
+  - Gap: per strike, the mean of mid minus model over the days it counts; resampling days and dividing the resampled sum by the
+    resampled count. Also pooled over strikes.
+  - Profit: at most one contract per strike and moment, Yes at the ask if model - ask - fee > margin, else No at 1 - bid if
+    (1 - model) - (1 - bid) - fee > margin. Fee in whole cents, rounded up exactly with integers. Payoff $1 to the winning side at
+    settlement, no other fee. The daily profit is the sum over strikes, 0 on a day without a trade; the mean is over all 106 days.
+    Reported: mean per day with the bootstrap, number of trades, Yes and No apart, by strike (trades, mean and sum). The variant
+    "quotes one hour later" keeps the forecast made at 00:00 and decides and trades at the quotes of 01:00.
+  - Secondary moments 06, 12 and 18: the three numbers by the same rules, without claims.
+  - Bootstrap: days, mean block 7, 10,000 draws, seed 0, wrapping, 2.5% to 97.5%. Its coverage for 106 days was found too
+    narrow (`results/bootstrap_coverage.json`); this is stated with every interval of Part B.
+  - Also counted: mids that rise from one counted strike to the next one up (pairs and days); median spread per strike.
+  - Monthly and yearly events, described only: for each strike, the mid at the first 00:00 UTC after the market opened, and the
+    model's chance with each of the three magnitude laws of `bench/cat_bond.py` for the rest of the window (for the year 2027:
+    365 days from that moment, which is not the same window; said where it is shown), adding events already known in the window;
+    the settlement where there is one.
