@@ -230,3 +230,7 @@ One primary number per part. All others are secondary and reported in full, what
     model's chance with each of the three magnitude laws of `bench/cat_bond.py` for the rest of the window (for the year 2027:
     365 days from that moment, which is not the same window; said where it is shown), adding events already known in the window;
     the settlement where there is one.
+- 2026-12-18, before any price was compared: `bench/part_b.py` was first run with invented quotes and settlements (`dry`), to find
+  errors in the code. The real listings' opening and closing times were used in it, so the names of the reasons for leaving a strike
+  out at 00:00 and 01:00 were seen, not their counts. 25 errors were planted in the new code; two got through at first (an event
+  exactly at a strike, the length of the window) and tests were added before the run.

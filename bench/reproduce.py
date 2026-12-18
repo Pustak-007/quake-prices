@@ -2,8 +2,8 @@
 
     python bench/reproduce.py DATA
 
-DATA holds the folders ``usgs`` and ``versions`` written by the fetch commands. The recovery study
-and the planted errors take most of the time.
+DATA holds the folders ``usgs``, ``versions`` and ``kalshi`` written by the fetch commands. The
+recovery study and the planted errors take most of the time.
 """
 
 import subprocess
@@ -22,7 +22,7 @@ def run(script: str, *args: object) -> None:
 
 if __name__ == "__main__":
     data = Path(sys.argv[1])
-    usgs, versions = data / "usgs", data / "versions"
+    usgs, versions, market = data / "usgs", data / "versions", data / "kalshi"
     run("bench/catalog_report.py", usgs, OUT / "catalog.json")
     run("bench/power.py", usgs, OUT / "power.json")
     run("bench/recovery.py", OUT / "recovery.json")
@@ -34,5 +34,6 @@ if __name__ == "__main__":
     run("bench/after_review.py", usgs, OUT / "after_review.json")
     run("bench/revisions.py", usgs, versions, OUT / "revisions.json", FIGURES / "revisions.png")
     run("bench/cat_bond.py", usgs, OUT / "cat_bond.json")
+    run("bench/part_b.py", market, usgs, versions, OUT / "part_b.json", FIGURES)
     run("bench/mutations.py", OUT / "mutations.json")
     run("paper/make.py")

@@ -79,14 +79,47 @@ ERRORS = [
     ("layers.py", "1 - np.cumprod(1 - load.apply(each), axis=0)", "load.apply(chance)", "load on the whole term"),
     ("layers.py", "np.append(0.0, lost[:-1])", "lost", "spread paid on what is left after the loss"),
     ("layers.py", "YEAR * n, factors", "YEAR, factors", "every term one year long"),
+    ("market.py", "-(-7 * contracts", "-(-8 * contracts", "fee rate 0.08"),
+    ("market.py", "return -(-7 * contracts * price * (UNIT - price) // 10**8)", "return 7 * contracts * price * (UNIT - price) // 10**8", "fee rounded down"),
+    ("market.py", 'int(part.ljust(4, "0"))', "int(part)", "prices with two decimals misread"),
+    ("market.py", "LOWEST_BID = CENT", "LOWEST_BID = 0", "a strike without a bid counts"),
+    ("market.py", "HIGHEST_ASK = UNIT - CENT", "HIGHEST_ASK = UNIT", "a strike without an ask counts"),
+    ("market.py", 'np.searchsorted(h.end, moment, side="right")', 'np.searchsorted(h.end, moment, side="left")', "candle that ends at the moment not used"),
+    ("market.py", "if market.closed <= moment:", "if market.closed < moment:", "market closed at the moment still counts"),
+    ("market.py", "if market.opened >= moment:", "if market.opened > moment:", "market opening at the moment counts"),
+    ("market.py", "if bid >= ask:", "if bid > ask:", "locked quote counts"),
+    ("market.py", "np.log1p(-chance)", "np.log(chance)", "No scored with the chance of Yes"),
+    ("market.py", "if chance * UNIT > quote.ask + fee * CENT + extra:", "if chance * UNIT > quote.ask + extra:", "fee of a Yes ignored"),
+    ("market.py", "price = UNIT - quote.bid", "price = UNIT - quote.ask", "No bought at one minus the ask"),
+    ("market.py", "float(won) - self.price / UNIT - self.fee / 100", "float(won) - self.price / UNIT", "fee not paid"),
+    ("market.py", 'units(market.value) != UNIT * (market.result == "yes")', "False", "settlement value not checked"),
+    ("market.py", "if by_name != by_field:", "if False:", "strike of the ticker not checked"),
+    ("market.py", "if seen[when] != quote:", "if False:", "two different candles for one hour kept"),
+    ("market.py", "extra = round(margin * UNIT)", "extra = 0", "margin ignored"),
+    ("intraday.py", "cut = moment - delay", "cut = moment", "events of the last hour used"),
+    ("intraday.py", "start = max(cut, start_of_day)", "start = start_of_day", "window starts at midnight at every moment"),
+    ("intraday.py", "tenth[time >= start_of_day]", "tenth[time >= start_of_day - 1]", "yesterday's events decide today's strikes"),
+    ("intraday.py", "reached = largest >= STRIKES", "reached = largest > STRIKES", "event at the strike does not reach it"),
+    ("intraday.py", "self.window(start_of_day + 1 - start)", "self.window(1.0)", "window always a whole day"),
+    ("intraday.py", "key = round(length * 86400)", "key = round(length)", "windows of other lengths share a solution"),
+    ("intraday.py", "ratio = means[:, 0] / means[:, 1]", "ratio = means[:, 0]", "resampled sum not divided by its count"),
+    ("intraday.py", "np.where(counted, values, 0.0)", "values", "values of days without a count used"),
 ]  # fmt: skip
 
 
-def passing(source: Path) -> int:
-    """How many tests pass; 0 if any fails."""
+TIMEOUT = 900  # seconds; a planted error that only makes the tests hang is reported apart
+
+
+def passing(source: Path) -> int | None:
+    """How many tests pass; 0 if any fails, None if they did not end in time."""
     env = {**os.environ, "PYTHONPATH": str(source), "NUMBA_CACHE_DIR": str(source / "cache")}
     command = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"]
-    run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+    try:
+        run = subprocess.run(
+            command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=TIMEOUT
+        )
+    except subprocess.TimeoutExpired:
+        return None
     found = re.search(r"(\d+) passed", run.stdout)
     return int(found[1]) if run.returncode == 0 and found else 0
 
@@ -105,13 +138,13 @@ def main(out: Path) -> None:
                 path.write_text(text.replace(old, new))
             tests = passing(source)
             if not name:
-                if tests == 0:
+                if not tests:
                     raise SystemExit("the tests fail without any planted error")
                 out.with_name("tests.json").write_text(json.dumps({"tests": tests}) + "\n")
             else:
-                noticed = tests == 0
-                rows.append({"file": name, "error": what, "noticed": noticed})
-                print("noticed" if noticed else "MISSED ", name, what, flush=True)
+                by = "timeout" if tests is None else "failure" if tests == 0 else "missed"
+                rows.append({"file": name, "error": what, "noticed": by != "missed", "by": by})
+                print(by, name, what, flush=True)
     out.write_text(json.dumps(rows, indent=1) + "\n")
 
 
