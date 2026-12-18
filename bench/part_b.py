@@ -297,11 +297,14 @@ def settlement_checks(
                     )  # fmt: skip
     ladder = yes.copy()
     rising = int(np.sum((ladder[:, 1:] == 1) & (ladder[:, :-1] == 0)))
-    early = sum(m.closed < round((days[d] + 1) * DAY) for d in range(len(days)) for m in grid[d])
+    # Most markets close at 23:59:59, so "early" means a minute or more before the end of the day.
+    early = sum(
+        m.closed <= round((days[d] + 1) * DAY) - 60 for d in range(len(days)) for m in grid[d]
+    )
     return {
         "disagree_with": rows,
         "yes_above_a_no_on_the_same_day": rising,
-        "markets_closed_before_the_end_of_their_day": int(early),
+        "markets_closed_a_minute_or_more_before_the_end_of_their_day": int(early),
         "expected_expiry_hours_after_the_day": dict(
             Counter(
                 str(round((grid[d][0].expected_expiry / DAY - days[d] - 1) * 24))

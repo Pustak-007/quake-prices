@@ -234,3 +234,7 @@ One primary number per part. All others are secondary and reported in full, what
   errors in the code. The real listings' opening and closing times were used in it, so the names of the reasons for leaving a strike
   out at 00:00 and 01:00 were seen, not their counts. 25 errors were planted in the new code; two got through at first (an event
   exactly at a strike, the length of the window) and tests were added before the run.
+- 2026-12-18, **after** the run of Part B (16:17 HKT): one technical error in a count of the data checks. "Markets closed before the
+  end of their day" compared seconds, and 695 of the 1,060 markets close at 23:59:59, so it counted all of them. It now counts
+  markets closed a minute or more before the end of their day. The script was run a second time for this; every other number of
+  `results/part_b.json` is the same in both runs (compared with `diff`). No choice was changed.
