@@ -14,13 +14,15 @@
 \captionsetup{font=small,labelfont=bf}
 \setlength{\emergencystretch}{2em}
 \setlength{\floatsep}{20pt plus 2pt minus 2pt}
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{0.5pt plus 0.5pt}
 \input{results}
 % \input is not expandable, so inside a table it would break the rule that follows it.
 \makeatletter\newcommand{\rows}[1]{\@@input tables/#1.tex }\makeatother
 \newcommand{\dd}{\,\mathrm{d}}
 
 \title{How Well Can the Day's Largest Earthquake Be Forecast?\\[2pt]
-\large A self-exciting model, its data, and the price of a tail layer}
+\large A self-exciting model, market prices, and the price of a tail layer}
 \author{Pustak Poudel}
 \date{December 2026}
 
@@ -36,7 +38,10 @@ computed from an integral equation instead of by simulation. Under a rule commit
 beats a Poisson process with the rate of the last year by \gainBTwo{} in log score per day (95\% interval \gainRangeBTwo). Against the toughest of the three baselines, the plain share of
 past days, the gain is about half of that (\gainBThree, \gainRangeBThree). From magnitude 6.4 up there is no clear advantage over either, and at 5.2 and 5.4 the forecasts are slightly too
 low. The scores use magnitudes as downloaded in December 2026. For \verDays{} days we rebuild the catalogue as it stood at the time:
-forecasts change little, but the class of the day's largest event differs on \classDays{} days when read five hours after the day ends. Finally, an invented three-year bond on M8.5 to M9.0 is priced with a
+forecasts change little, but the class of the day's largest event differs on \classDays{} days when read five hours after the day ends. Against \mkDays{} days of prices of a daily ladder on an exchange, the
+model's log score exceeds that of the mid by \mkScore{} per day (\mkScoreRange), so by the rule it is not called better, and counting past days does nearly as well. The mids lie above the model by
+\mkGap{} per strike (\mkGapRange), most at the high strikes, but on average the model lies between bid and ask: the gap is smaller than half the spread, and the quotes show neither a longshot bias nor a tail premium.
+At 00:00 the planned trading rule earns nothing that can be told from zero after fees; at later hours, a secondary result, it gains \$\mkLaterLow{} to \$\mkLaterHigh{} per day, which is not claimed. Finally, an invented three-year bond on M8.5 to M9.0 is priced with a
 published risk transform. The magnitude law that is best for the daily ladder fails there: it expects \tailEmpirical{} events of M8.5 or more since 1973, where \tailSeen{} were seen, and
 using it would move the spread by more than the whole risk load does.
 \end{abstract}
@@ -50,16 +55,17 @@ point of a price is the physical chance
   P\bigl(\max\{m_i : t < t_i \le t + H\} \ge m \mid \text{events up to } t\bigr).
 \]
 Earthquakes come in clusters, so this chance depends on what happened in the days and years before. The standard
-statistical model of that dependence is ETAS, the epidemic-type aftershock sequence~\cite{ogata1988}. Three questions follow.
+statistical model of that dependence is ETAS, the epidemic-type aftershock sequence~\cite{ogata1988}. Four questions follow.
 \begin{enumerate}
   \item Does such a model beat simple counting, out of sample and by how much (Section~\ref{sec:test})?
   \item Does the answer survive the catalogue as it was seen on the day, with early magnitudes and missing events (Section~\ref{sec:versions})?
   \item What changes between the daily ladder and a layer far out in the tail (Section~\ref{sec:layer})?
+  \item Do traded prices of a daily ladder know more or less than the model (Section~\ref{sec:market})?
 \end{enumerate}
 
 The contribution is mostly careful measurement. On the side of method, the known equation for the largest event of a cluster is solved in a way that
-makes a forecast a single dot product, once per set of parameters and whatever the history. No market price
-appears in this paper. Section~\ref{sec:power} says what a comparison with prices could and could not show.
+makes a forecast a single dot product, once per set of parameters and whatever the history. Section~\ref{sec:market} compares the forecasts with \mkDays{} days of prices under the same rule, and says
+what so few days can and cannot show.
 
 \paragraph{Related work.}
 ETAS models have been tested as forecasters in California~\cite{helmstetter2006}, Italy~\cite{lombardi2010} and worldwide. Closest to this study, Nandan et al.~\cite{nandan2021} run 30-day worldwide forecasts of M5+ and M6+
@@ -347,29 +353,104 @@ after the largest event of the test years (M\largestTest, at the next midnight) 
 
 \paragraph{A limit of the load.} The Student version can lower a chance that is already close to one: for a strike of 7.5 over a year, the empirical law gives \sureChance{} before and \sureLoaded{} after the load. It was fitted to rare events, and should not be used for the low strikes of a daily ladder.
 
-\section{What a comparison with prices could show}
+\section{Forecasts against prices}
+\label{sec:market}
+
+\paragraph{Data and terms.} The exchange Kalshi lists a daily ladder of these contracts~\cite{kalshiterms}. Its public API~\cite{kalshiapi} gave, on 17 December 2026, the \mkMarkets{} markets of the
+\mkDays{} days from \mkFirst{} to \mkLast, their \mkCandles{} hourly candles of bid and ask, and their settlements. The exchange's developer agreement~\cite{kalshidev}, read after the download, limits the
+use of API data to a member's own trading and asks for written permission to store or share it otherwise. No permission was asked for or obtained. The comparison below was run
+nonetheless, after a decision recorded in the rule. The repository holds the code that fetches the data and derived results: means over days, and as a small sample the quotes of the monthly and yearly ladders at one moment each. No daily quote, candle or trade is redistributed.
+
+\paragraph{The rule.} The comparison follows the rule committed before the test years were scored, with its open details fixed before any price was compared (``Changes'' in the rule). At 00:00 UTC of each day the model, fitted to all events
+before 1 January 2026, uses events with an origin at least one hour earlier, with the magnitudes that the catalogue showed at that moment (Section~\ref{sec:versions}). The price is the mid of the
+closing bid and ask of the last hourly candle that ended by then. A strike counts if both sides are quoted. Of the \mkMarkets{} strikes, \mkNotOpen{} were not yet open (the ten of the first day, which opened
+an hour late) and \mkNoBid{} had no bid, which leaves \mkCounted{} on \mkCountedDays{} days. Of those without a bid \mkNoBidSeven{} were at 7.0 and \mkNoBidNo{} settled No, so the means at 7.0 are over days on which someone bid. Outcomes are the exchange's settlements: \mkYes{} strikes settled Yes, on \mkYesDays{} days.
+All intervals below are 95\% by construction, from a stationary bootstrap of days with mean block 7; for series of \mkDays{} days such intervals were found to cover only \bootShortLow{} to \bootShortHigh{} of the time.
+
+\paragraph{Settlements.} The present catalogue disagrees with \mkDisagreeDownload{} settlements on \mkDisagreeDownloadDays{} days, in \mkSettledHigher{} of them because the settlement saw a larger magnitude than the one shown today.
+The magnitudes public at the listed time of expiry, rebuilt from the stored versions, disagree with only \mkDisagreePublic. Two are the strikes 6.0 and 6.2 of 2 September, settled Yes while the primary magnitude then shown
+was 5.9; the terms of that time preferred the moment magnitude. The third is strike 7.0 of 24 October, settled No, where the rebuilt catalogue holds the false M7.0 of Section~\ref{sec:versions}, removed two and a half days after its origin time; when it was first shown is not stored. So the settlements follow the
+catalogue as it stood at the time, and scoring prices against today's catalogue would misjudge \mkDisagreeDownloadDays{} of \mkDays{} days. The model is fitted to the catalogue's preferred magnitude, not to the moment magnitude that the terms preferred until December, which puts it a little low against these settlements.
+
+\paragraph{Score (the primary number).} Summed over the counted strikes of a day, the log score of the model exceeds that of the mid by \mkScore{} per day (\mkScoreRange).
+The interval includes zero, so by the rule the model is \emph{not} called better than the prices. It scores higher on \mkBetterDays{} of \mkCountedDays{} days, but ten days in a row from \mkTenStart{} bring \mkTenDays{} of the summed \mkScoreTotal. With the magnitudes of the download the
+difference is \mkScoreDownload{} (\mkScoreRangeDownload), and without the hour's delay \mkScoreNoCut: the forecasts move by at most \mkMagChange{} between the two histories. Two plain baselines of Part A, with the downloaded catalogue,
+show where the difference comes from. The share of past days (B3) beats the mid by \mkScoreBThree{} (\mkScoreRangeBThree), almost as much as the model. The Poisson rate of the last year (B2)
+does not (\mkScoreBTwo, \mkScoreRangeBTwo). So the difference does not come from the clustering that the model adds. Part of it is the width of the quotes, shown next.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Prices and forecasts by strike at 00:00 UTC, over the days on which the strike counts: mean bid, mid and ask, mean chance of the model, and share of days settled Yes; mid minus model with its interval;
+mean log score of the model minus that of the mid; summed profit in dollars of the trades of the rule (margin \$0.02, one contract each, after the fee).}
+\label{tab:market}
+\begin{tabular}{lrrrrrrrcrr}
+\toprule
+strike & days & bid & mid & ask & model & Yes & \multicolumn{2}{c}{mid $-$ model} & score & profit \\
+\midrule
+\rows{market}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Gap.} The mid lies above the model at nine strikes of ten, by \mkGap{} per strike on average (\mkGapRange), and by up to \mkGapMax{} at \mkGapMaxStrike{} (Table~\ref{tab:market}). Only at 5.2 is it
+lower (\mkGapLowest). At 7.0 the mean mid is \mkMidSeven, the model \mkModelSeven, and the share of days that reached 7.0 was \mkSeenSeven. Read from mids alone this looks like the favourite--longshot bias of betting and prediction
+markets~\cite{snowberg2010,cardozo2026}, reported for this exchange too~\cite{burgi2026}, or like a premium for tail risk. The quotes do not support either reading. Half the bid--ask spread is \mkHalfSpread{} on average, larger than the gap.
+The mean chance of the model lies between the mean bid and the mean ask at every strike but 6.8, where it is \$\mkBelowBid{} below the bid, and from 6.4 up it sits close to the bid; on single days it lies between the quotes \mkInsideLow{} to \mkInsideHigh{} of the time by strike. The mid of an unlikely strike is high mainly because its quotes are wide and a bid
+cannot go below one cent. At the bid, where the unlikely outcome can be sold, prices from 6.4 to 6.8 are not above the share of days that reached the strike. The interval of the gap also measures only how much the difference between two forecasts varies from day to day, not how far either is from the
+truth: at 6.4 the mid (\mkMidSixFour) is closer than the model (\mkModelSixFour) to that share (\mkSeenSixFour). With \mkDays{} days the power analysis below applies in full.
+
+\paragraph{Executable profit.} A taker pays $0.07\,n\,P(1-P)$ for $n$ contracts at price $P$, rounded up to a cent~\cite{kalshifees}; this formula gives all 21 rows of the exchange's table, for one and for 100 contracts, and is used with whole numbers so that no rounding of floating point can move a cent. For one contract it is one or two cents.
+As the gap is smaller than half the spread at every strike but 6.8 (where it exceeds it by \$\mkOverBy{}), buying at the ask or at one minus the bid costs more, on average, than the model's chance is worth. The rule of buying one contract when the model's chance minus the price and the fee exceeds
+\$0.02 traded \mkTrades{} times on \mkTradeDays{} days, \mkYesTrades{} of them Yes. It earned \$\mkProfit{} in total after \$\mkFees{} of fees, \$\mkProfitDay{} per day (\mkProfitRange). The variants of the rule agree that
+nothing can be claimed: with no margin \mkTradesZero{} trades lost \$\mkLossZero{} in total; with \$0.05, \mkTradesFive{} trades earned \$\mkProfitFive{} (per day \mkProfitRangeFive); at the quotes one hour later, \mkTradesLater{} trades earned \$\mkProfitLater{}
+(\mkProfitRangeLater); with the downloaded magnitudes, \$\mkProfitDownload. Every interval includes zero. Hourly candles carry no depth, so all of this is for one contract and says nothing about how much could be traded.
+One detail was found by the review, after the run: the false M7.0 of 24 October was stored under two codes, and the rule counts each deleted event that has no twin among the remaining events, so the history holds it twice. Counted once, the score is \mkOnceScore{} (\mkOnceScoreRange) and the profit \$\mkOnceProfit.
+
+\begin{table}[t]
+\centering\small
+\caption{The three numbers of the rule at each moment of the day. Later moments are secondary: the model knows the day's events up to an hour before, and strikes already reached by a known event are left out
+(column ``reached''; all but one of them settled Yes). Score: model minus mid per day; gap: mean mid minus model per strike; profit per day in dollars with a margin of \$0.02. Intervals are 95\% by construction and cover less (see text).}
+\label{tab:moments}
+\begin{tabular}{lrrrcrrrc}
+\toprule
+moment & strikes & reached & \multicolumn{2}{c}{score} & gap & trades & \multicolumn{2}{c}{profit per day} \\
+\midrule
+\rows{moments}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Later in the day.} At 06:00, 12:00 and 18:00 the rule's trades earn between \$\mkLaterLow{} and \$\mkLaterHigh{} per day, and the intervals exclude zero; at 12:00 the score does too (Table~\ref{tab:moments}). \mkSecondaryNo{} of the \mkSecondaryTrades{} trades buy No.
+These numbers are secondary, among many, with intervals that cover less than they say.
+They are a reason to look again with the days that follow, not a finding. A No bought late on a quiet day is the bet that nothing larger comes in the remaining hours; whether the closing bid of an hourly candle
+could have been sold to is not known, and a quote that has not moved for hours may be stale.
+
+\paragraph{Shape of the ladder.} A chance cannot rise with the strike, yet the mids rise to the next strike up in \mkRises{} of \mkPairs{} neighbouring pairs, on \mkRiseDays{} days, and are equal in \mkEqual.
+
+\paragraph{Monthly and yearly ladders.} Three events, described only. For November, at the first midnight after listing (\mkNovDay), every quoted mid lies within \mkNovClose{} of the model with the empirical
+law over the rest of the month; at 7.0 the mid is \mkNovMid, that model \mkNovEmpirical, and the plain and tapered laws \mkNovPlain. The month settled Yes up to \mkNovTop. For December (\mkDecDay) the empirical
+law is above every mid, by up to \mkDecOver. Both other laws are below all mids. The ladder for 2027 had no bid at its first midnight. Section~\ref{sec:layer} found the empirical law too heavy in the far tail; at these strikes the prices sit near it.
+
+\subsection*{What \powerDays{} days can show}
 \label{sec:power}
 
-The natural next step is to compare such forecasts with traded prices. The rule describes that comparison and lists what had been seen of the data. It has not been run: the terms of the data source, read after the download, do not allow this use without permission. Its power
-can be computed from the catalogue alone. Take \powerDays{} days, about as many as a recently listed daily ladder offers, and ask how far the mean price of a strike must be from the true frequency to be noticed with 80\% power at the 5\% level. With the dependence between days as in 2005 to 2015, the answer
-runs from \$\gapBest{} per \$1 contract at strike \gapBestStrike{} to \$\gapWorst{} at \gapWorstStrike. For the whole ladder, odds that are too high are noticed only from a factor of about \oddsHigh, and odds that are too low from a factor of about \oddsLow. At \blindStrikes{} the gap is larger than the frequency itself, so there a price that is too low could not be noticed at all. In samples of that length, bootstrap intervals for a mean also cover
-less than they say, \bootShortLow{} to \bootShortHigh{} instead of 95\%. A finding of ``no difference'' over a few months would not mean that prices are fair, and a premium
-for tail risk could not be told apart from an error of the model. The model's whole advantage over counting days is a log score of \gainBThree{} per day. Scaled from the test years by the square root of their length, the interval around it in \powerDays{} days would be about $\pm$\halfShort.
+Power was computed from the catalogue alone, before any price was seen. With \powerDays{} days and the dependence between days of 2005 to 2015, the mean price of a strike must be off by \$\gapBest{} per \$1 contract (strike \gapBestStrike) to \$\gapWorst{} (\gapWorstStrike) to be noticed with 80\% power at the 5\% level; odds are noticed as too high only from a factor of about \oddsHigh, as too low from about \oddsLow, and at \blindStrikes{} as too low not at all. So the ``no difference'' in score does not mean that prices are fair, and a gap of a few cents does not show a premium for tail risk. The model's advantage over counting days is a log score of \gainBThree{} per day; scaled from the test years, the interval around it in \powerDays{} days would be about $\pm$\halfShort, far wider than the advantage.
 
 \section{Limits}
 
 \begin{itemize}
 \item \textbf{One model.} No space, no events below M5.0, no treatment of the events missing after large shocks. Each could improve the forecasts, and the second has done so in other work~\cite{nandan2021}. The result says what a standard simple model achieves, not what is possible.
-\item \textbf{Looking back.} The test years lie in the past. The rule was fixed before scoring, but the choice of an ETAS model rests on literature that has seen part of these years. A truly prospective test has to wait.
+\item \textbf{Looking back.} The rule was fixed before scoring, but the choice of an ETAS model rests on literature that has seen part of the test years.
 \item \textbf{Later magnitudes.} Part of the test years' data was revised after the fact. Section~\ref{sec:versions} measures this for \verDays{} days only, with a model fitted to revised magnitudes.
 \item \textbf{The tail rests on few events.} Only \tailSeen{} events of M8.5 and above decide between the laws, and the count treats them as independent.
 \item \textbf{Checks after the fact.} The comparison by strike with B3, the other start years, the other windows for counting days and the check of the tail were made after the results were known. They are labelled as such and changed no choice.
-\item \textbf{No market.} The layer is an example. Its risk load was fitted by others to bonds of 1999 to 2009, and says nothing about today's prices.
+\item \textbf{Few days, one venue.} The comparison with prices covers \mkDays{} days of one exchange, hourly quotes without depth, and one contract per trade. The data were used although the exchange's terms ask for permission; the raw data are not redistributed, so a reproduction needs its own download.
+\item \textbf{An example layer.} Its risk load was fitted by others to bonds of 1999 to 2009.
 \end{itemize}
 
 \section{Reproduction}
 
-Code, stored results and this text are in one repository: \url{https://github.com/Pustak-007/quake-prices}. \texttt{quakeprices fetch-comcat} and \texttt{fetch-versions} download the data, and \texttt{bench/reproduce.py} runs every experiment. Because the catalogue keeps changing, a new download gives slightly different
+Code, stored results and this text are in one repository: \url{https://github.com/Pustak-007/quake-prices}. \texttt{quakeprices fetch-comcat}, \texttt{fetch-versions} and \texttt{fetch-kalshi} download the data, and \texttt{bench/reproduce.py} runs every experiment. Because the catalogue keeps changing, a new download gives slightly different
 numbers. Macros written by \texttt{paper/make.py} from the stored results carry the numbers, and the script stops if a sentence it knows of no longer agrees; settings of the design and a few facts in words are typed. The \tests{} tests compare the fast code with slow references, closed forms and
 simulation. To test the tests, \planted{} errors were planted in the code, and all are noticed. That list grew together with the tests: errors that got through, six of them found by a reviewer, led to new tests. The scripts in \texttt{bench/} are tested only in part.
 

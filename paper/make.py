@@ -479,6 +479,241 @@ def layer(c: dict[str, Any], p: dict[str, Any]) -> None:
     put("oddsLow", num(1 / p["detectable_odds_factor"]["too_low"], 1))
 
 
+def market(b: dict[str, Any]) -> None:
+    """Part B: forecasts against the prices of the daily ladder."""
+    require(not b["dry_run"], "a real run")
+    put("mkDays", b["days"])
+    put("mkFirst", day(b["first"]))
+    put("mkLast", day(b["last"]))
+    put("mkMarkets", b["markets"])
+    d = b["data"]
+    put("mkCandles", d["hour_candles"])
+    put("mkYes", d["settled_yes"])
+    put("mkYesDays", d["days_with_a_yes"])
+    require(d["not_settled"] == [] and d["candles_stored_twice"] == 0, "clean data")
+    require(d["quotes_not_whole_cents"] == 0, "whole cents")
+    st = b["settlement"]
+    put("mkEarly", st["markets_closed_a_minute_or_more_before_the_end_of_their_day"])
+    down, public = st["disagree_with"]["download"], st["disagree_with"]["public_at_expected_expiry"]
+    put("mkDisagreeDownload", len(down))
+    put("mkDisagreePublic", len(public))
+    put("mkDisagreeDownloadDays", len({x["day"] for x in down}))
+    require(
+        [(x["day"], x["strike"], x["settled"], x["largest_there"]) for x in public]
+        == [("2026-09-02", 6.0, "yes", 5.9), ("2026-09-02", 6.2, "yes", 5.9),
+            ("2026-10-24", 7.0, "no", 7.0)],
+        "two strikes of 2 September and the false M7.0",
+    )  # fmt: skip
+    higher = sum(x["settled"] == "yes" and x["largest_there"] * 10 < x["strike"] * 10 for x in down)
+    put("mkSettledHigher", higher)
+    require(higher > len(down) / 2, "most disagreements: the settlement saw a larger value")
+    require(st["yes_above_a_no_on_the_same_day"] == 0, "settlements fall with the strike")
+
+    a = b["at_00"]
+    left = a["left_out"]
+    require(set(left) == {"not open", "no bid"}, "two reasons at 00:00")
+    put("mkNotOpen", left["not open"])
+    put("mkNoBid", left["no bid"])
+    s = a["score"]
+    put("mkCounted", s["strikes_counted"])
+    put("mkCountedDays", s["days_with_a_counted_strike"])
+    require(a["days_without_a_counted_strike"] == [b["first"]], "the first day opened late")
+    m = s["model_minus_mid_per_day"]
+    put("mkScore", num(m["value"], 2))
+    put("mkScoreRange", span(m, 2))
+    require(m["low"] < 0 < m["high"], "the interval of the primary number includes zero")
+    put("mkBetterDays", s["days_model_better"])
+    put("mkLogModel", num(s["model_log_score_per_day"], 2))
+    put("mkLogMid", num(s["mid_log_score_per_day"], 2))
+    v = a["score_variants"]
+    for name, key in (
+        ("Download", "download"),
+        ("NoCut", "no_cut"),
+        ("BTwo", "B2"),
+        ("BThree", "B3"),
+    ):
+        put(f"mkScore{name}", num(v[key]["model_minus_mid_per_day"]["value"], 2))
+        put(f"mkScoreRange{name}", span(v[key]["model_minus_mid_per_day"], 2))
+        require(v[key]["strikes_counted"] == s["strikes_counted"], "same strikes")
+    b3 = v["B3"]["model_minus_mid_per_day"]["value"]
+    require(abs(b3 - m["value"]) < 0.1 * m["value"], "counting days does about as well")
+    require(abs(v["B2"]["model_minus_mid_per_day"]["value"]) < 0.1 * m["value"], "B2 near zero")
+    for k in ("download", "no_cut"):
+        require(abs(v[k]["model_minus_mid_per_day"]["value"] - m["value"]) < 0.02, "variants agree")
+    put("mkMagChange", num(a["model_change_from_magnitudes"], 2))
+
+    g = a["gap"]
+    put("mkGap", num(g["pooled"]["value"], 3))
+    put("mkGapRange", span(g["pooled"], 3))
+    put("mkGapDownload", num(a["gap_download"]["pooled"]["value"], 3))
+    rows = g["by_strike"]
+    above = [r for r in rows if r["mid_minus_model"]["low"] > 0]
+    require([r["strike"] for r in rows if r not in above] == [5.2], "all but 5.2 above")
+    require(rows[0]["mid_minus_model"]["low"] < 0 < rows[0]["mid_minus_model"]["high"], "5.2")
+    put("mkGapLowest", num(rows[0]["mid_minus_model"]["value"], 3))
+    top = max(rows, key=lambda r: r["mid_minus_model"]["value"])
+    put("mkGapMax", num(top["mid_minus_model"]["value"], 3))
+    put("mkGapMaxStrike", num(top["strike"], 1))
+    seven = rows[-1]
+    put("mkMidSeven", num(seven["mean_mid"], 3))
+    put("mkModelSeven", num(seven["mean_model"], 3))
+    put("mkSeenSeven", num(seven["share_settled_yes"], 3))
+    require(seven["share_settled_yes"] < seven["mean_model"] < seven["mean_mid"], "order at 7.0")
+    six = next(r for r in rows if r["strike"] == 6.4)
+    put("mkMidSixFour", num(six["mean_mid"], 3))
+    put("mkModelSixFour", num(six["mean_model"], 3))
+    put("mkSeenSixFour", num(six["share_settled_yes"], 3))
+    require(six["mean_model"] < six["share_settled_yes"] < six["mean_mid"], "order at 6.4")
+    spreads = [x["median"] for x in a["shape"]["spread"]]
+    put("mkSpreadLow", num(min(spreads), 2))
+    put("mkSpreadHigh", num(max(spreads), 2))
+    means = [x["mean"] for x in a["shape"]["spread"]]
+    excess = [r["mid_minus_model"]["value"] - h / 2 for r, h in zip(rows, means, strict=True)]
+    outside = [r["strike"] for r, e in zip(rows, excess, strict=True) if e > 0]
+    require(outside == [6.8], "the gap exceeds half the mean spread at 6.8 only")
+    put("mkOverBy", num(max(excess), 3))
+    put("mkHalfSpread", num(g["mean_half_spread"], 3))
+    require(g["mean_half_spread"] > g["pooled"]["high"], "half the spread exceeds the gap")
+    between = [r["strike"] for r in rows if r["mean_bid"] < r["mean_model"] < r["mean_ask"]]
+    require(between == [r["strike"] for r in rows if r["strike"] != 6.8], "inside but at 6.8")
+    eight = next(r for r in rows if r["strike"] == 6.8)
+    put("mkBelowBid", num(eight["mean_bid"] - eight["mean_model"], 3))
+    high = [r for r in rows if r["strike"] >= 6.4]
+    require(all(abs(r["mean_model"] - r["mean_bid"]) < 0.006 for r in high), "near the bid")
+    require(
+        all(r["share_settled_yes"] >= r["mean_bid"] for r in high[:3]), "settled at or above bid"
+    )
+    inside_share = [r["share_model_inside_the_quotes"] for r in rows]
+    put("mkInsideLow", percent(min(inside_share), 0))
+    put("mkInsideHigh", percent(max(inside_share), 0))
+    sh = a["shape"]
+    put("mkRises", sh["mid_rises"])
+    put("mkPairs", sh["neighbour_pairs"])
+    put("mkRiseDays", sh["days_with_a_rise"])
+    put("mkEqual", sh["mid_equal"])
+
+    p = a["profit"]
+    put("mkTrades", p["trades"])
+    put("mkYesTrades", p["yes_trades"])
+    put("mkTradeDays", p["days_with_a_trade"])
+    put("mkProfit", num(p["total"], 2))
+    put("mkFees", num(p["fees_paid"], 2))
+    put("mkProfitDay", num(p["per_day"]["value"], 3))
+    put("mkProfitRange", span(p["per_day"], 2))
+    named = {"Zero": a["profit_margins"][0], "Five": a["profit_margins"][1],
+             "Later": a["profit_quotes_one_hour_later"], "Download": a["profit_download"]}  # fmt: skip
+    require(named["Zero"]["margin"] == 0 and named["Five"]["margin"] == 0.05, "margins")
+    for name, x in [("", p), *named.items()]:
+        require(x["per_day"]["low"] < 0 < x["per_day"]["high"], f"no profit {name} at 00:00")
+        if name:
+            put(f"mkTrades{name}", x["trades"])
+            put(f"mkProfit{name}", num(x["total"], 2))
+            put(f"mkProfitRange{name}", span(x["per_day"], 2))
+    require(named["Zero"]["total"] < 0, "no margin loses")
+    put("mkLossZero", num(-named["Zero"]["total"], 2))
+    later = a["left_out_one_hour_later"]
+    put("mkClosedLater", later.get("closed", 0))
+
+    table(
+        "market",
+        [
+            [
+                num(r["strike"], 1),
+                str(r["days"]),
+                num(r["mean_bid"], 3),
+                num(r["mean_mid"], 3),
+                num(r["mean_ask"], 3),
+                num(r["mean_model"], 3),
+                num(r["share_settled_yes"], 3),
+                signed(r["mid_minus_model"]["value"], 3),
+                span(r["mid_minus_model"], 3),
+                signed(sc["mean"]["value"], 3),
+                signed(t["total"], 2),
+            ]
+            for r, sc, t in zip(rows, s["by_strike"], p["by_strike"], strict=True)
+        ],
+    )
+    moments = [{"hour": 0, "score": s, "gap": g, "profit": p, "reached": 0}, *b["secondary"]]
+    table(
+        "moments",
+        [
+            [
+                f"{x['hour']:02d}:00",
+                f"{x['score']['strikes_counted']:,}".replace(",", "{,}"),
+                str(x["reached"]),
+                signed(x["score"]["model_minus_mid_per_day"]["value"], 2),
+                span(x["score"]["model_minus_mid_per_day"], 2),
+                signed(x["gap"]["pooled"]["value"], 3),
+                str(x["profit"]["trades"]),
+                signed(x["profit"]["per_day"]["value"], 3),
+                span(x["profit"]["per_day"], 2),
+            ]
+            for x in moments
+        ],
+    )
+    later_rows = b["secondary"]
+    require(all(x["profit"]["per_day"]["low"] > 0 for x in later_rows), "later moments gain")
+    require(
+        all(x["profit"]["yes_trades"] < 0.1 * x["profit"]["trades"] for x in later_rows),
+        "nearly all No",
+    )
+    require(all(x["reached"] - x["reached_and_settled_yes"] <= 1 for x in later_rows), "reached")
+    put("mkSecondaryNo", sum(x["profit"]["trades"] - x["profit"]["yes_trades"] for x in later_rows))
+    put("mkSecondaryTrades", sum(x["profit"]["trades"] for x in later_rows))
+    gains = [x["profit"]["per_day"]["value"] for x in later_rows]
+    put("mkLaterLow", num(min(gains), 2))
+    put("mkLaterHigh", num(max(gains), 2))
+    noon = next(x for x in later_rows if x["hour"] == 12)["score"]["model_minus_mid_per_day"]
+    require(noon["low"] > 0, "the score at 12:00 excludes zero")
+    require(
+        sum(x["score"]["model_minus_mid_per_day"]["low"] > 0 for x in later_rows) == 1, "only 12"
+    )
+
+    r = b["after_review"]
+    put("mkScoreTotal", num(r["score_total"], 1))
+    put("mkTenDays", num(r["largest_sum_over_10_days_in_a_row"], 1))
+    put("mkTenStart", day(r["those_10_days_start"]))
+    require(r["largest_sum_over_10_days_in_a_row"] > 0.5 * r["score_total"], "ten days carry most")
+    once = r["copies_counted_once"]
+    require(
+        len(r["deleted_events_without_twin"]) - len(r["kept_when_copies_among_deleted_count_once"])
+        == 1,
+        "one copy",
+    )
+    put("mkOnceScore", num(once["score"]["value"], 2))
+    put("mkOnceScoreRange", span(once["score"], 2))
+    put("mkOnceProfit", num(once["profit"]["total"], 2))
+    require(once["score"]["low"] < 0 < once["score"]["high"], "still includes zero")
+    nb = r["no_bid_at_00"]
+    require(nb["strikes"] == left["no bid"], "same count")
+    put("mkNoBidSeven", nb["at_7.0"])
+    put("mkNoBidNo", nb["settled_no"])
+
+    ladders = {e["event"]: e for e in b["ladders"]}
+    nov, dec = ladders["KXBIGGESTQUAKEMONTH-30NOV26"], ladders["KXBIGGESTQUAKEMONTH-31DEC26"]
+    year = ladders["KXBIGGESTQUAKEY-2027"]
+
+    def quoted(e: dict[str, Any]) -> list[dict[str, Any]]:
+        return [r for r in e["strikes"] if isinstance(r["mid"], float)]
+
+    close = max(abs(r["mid"] - r["model"]["empirical"]) for r in quoted(nov))
+    put("mkNovClose", num(close, 3))
+    put("mkNovDay", day(nov["moment"]))
+    put("mkDecDay", day(dec["moment"]))
+    seven_nov = next(r for r in nov["strikes"] if r["strike"] == 7.0)
+    put("mkNovMid", num(seven_nov["mid"], 2))
+    put("mkNovEmpirical", num(seven_nov["model"]["empirical"], 2))
+    put("mkNovPlain", num(seven_nov["model"]["plain"], 2))
+    put("mkNovTapered", num(seven_nov["model"]["tapered"], 2))
+    put("mkNovTop", num(max(r["strike"] for r in nov["strikes"] if r["settled"] == "yes"), 1))
+    over = max(r["model"]["empirical"] - r["mid"] for r in quoted(dec))
+    put("mkDecOver", num(over, 2))
+    require(all(r["model"]["empirical"] >= r["mid"] for r in quoted(dec)), "Dec model above")
+    for law in ("plain", "tapered"):
+        require(all(r["model"][law] < r["mid"] for r in quoted(nov) + quoted(dec)), f"{law} below")
+    require(not quoted(year), "no bid for the year at its first midnight")
+
+
 # -- figures --------------------------------------------------------------------------------------
 
 
@@ -571,7 +806,7 @@ def readme(tests: int) -> None:
         require("$" not in text and "\\" not in text, f"{name} is plain text")
         return text
 
-    block = f"""**Answer.** A little better than counting, and not in the tail. On {m("testDays")} test days ({m("testFirst")} to
+    block = f"""**Answer.** A little better than counting, not in the tail, and not clearly better than market prices. On {m("testDays")} test days ({m("testFirst")} to
 {m("testLast")}), an earthquake-cascade model (ETAS) beats the main baseline, a Poisson process with the rate of the last year, by
 {m("gainBTwo")} in log score per day (95% interval {m("gainRangeBTwo")}). The rule was written before the test years were scored. To be read with it:
 
@@ -581,6 +816,14 @@ def readme(tests: int) -> None:
 - The scores use magnitudes as downloaded in December 2026. For {m("verDays")} days the catalogue was rebuilt as it looked at the time. Of the events
   that were at 5.0 or more, {m("changeAllTwo")} had moved by 0.2 or more since their first value. Forecasts moved by {m("revMean")} on average at the most
   sensitive strike and by {m("revMax")} at most, but the class of the day's largest event, read five hours after the day, was another one on {m("classDays")} days.
+- **Against market prices** (a daily ladder on Kalshi, {m("mkDays")} days from {m("mkFirst")} to {m("mkLast")}, rule fixed before any price was compared): the
+  model's log score beats that of the mid by {m("mkScore")} per day, but the 95% interval ({m("mkScoreRange")}) includes zero, so it is not called better;
+  counting past days does about as well ({m("mkScoreBThree")}). Mids lie above the model by {m("mkGap")} per strike ({m("mkGapRange")}), most at high strikes,
+  but on average the model lies between bid and ask at every strike but one, and the gap is smaller than half the spread ({m("mkHalfSpread")}):
+  read from the quotes, neither a longshot bias nor a tail premium is supported. Buying one contract at the ask, or No at one minus the bid, when the edge after
+  the fee exceeds $0.02 made ${m("mkProfit")} over {m("mkTrades")} trades, ${m("mkProfitDay")} per day ({m("mkProfitRange")}). Secondary runs later in the day
+  earn ${m("mkLaterLow")} to ${m("mkLaterHigh")} per day; they are not claimed. For series this short, bootstrap intervals said to be 95% cover only
+  {m("bootShortLow")} to {m("bootShortHigh")} of the time.
 - The magnitude law that won for the daily ladder must not be carried over to a catastrophe bond: it expects {m("tailEmpirical")} events of M8.5 or more
   since 1973, where {m("tailSeen")} were seen. In the example bond that error is larger than the whole published risk load.
 
@@ -601,6 +844,7 @@ def main() -> None:
     test_years(a, load("bootstrap_coverage"), load("choice_years"), late)
     revisions(load("revisions"))
     layer(c, load("power"))
+    market(load("part_b"))
     planted = load("mutations")
     require(all(x["noticed"] for x in planted), "every planted error is noticed")
     eras = load("catalog")["eras"]
